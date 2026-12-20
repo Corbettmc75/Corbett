@@ -14,3 +14,20 @@
 | 1 | 10 | OB-02 awareness | Medium — could be OB-01 | 1449×2576 |
 
 Still expected (21): LOGO-01, LOGO-05, BG-01, BG-03, SPH-01, FA-01, FA-04, SIM-03–07, CMP-01–05, CNL-01, LD-04, LD-05, OB-01.
+
+## Batch 2 (10 images, received after "ALL IMAGES UPLOADED")
+
+| # | Image | Matched to | Confidence | Used in |
+|---|-------|-----------|-----------|---------|
+| 11 | Pale clouded sphere on green | SIM-03 thought (neutral) | High | Simulator: a thought appears |
+| 12 | Dark tangled sphere, gold geometry, on green | SIM-04 thought (attach) | High | Simulator: Attach |
+| 13 | Storm vortex with coral edges, on green | SIM-05 thought (resist) | High | Simulator: Resist |
+| 14 | Clear pearl sphere on green | SIM-06 thought (observe) | Medium (could also be SPH-08 white) | Simulator: Observe |
+| 15 | Golden sphere on black | SIM-07 thought (love) | Medium (could also be SPH-04 gold) | Simulator: Love / Integrate / Drift |
+| 16 | Gold woven ring on black | SPH-02 corona | High | Home sphere halo, Simulator love halo |
+| 17 | Cloud on green | FA-01 thought cloud | High | Five A's (gold-tinted from Acceptance) |
+| 18 | Sun with flower of life over water | LD-04 Remember backdrop | Medium (also fits MED-02) | Remember Who I Am |
+| 19 | Midnight sky, violet wisps | BG-01 celestial base | High | Global background behind starfield |
+| 20 | Golden sphere over polar grid | OB-01 welcome | High | Onboarding page 1 |
+
+Green and black backgrounds were removed with `design/tools-chroma-key.py` (alpha unmixing plus despill) and exported as WebP with alpha.

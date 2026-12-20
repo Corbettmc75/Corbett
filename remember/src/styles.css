@@ -201,3 +201,6 @@ select.input, input[type='time'].input { padding-right: 15px; }
 
 /* ---------- Reduced motion ---------- */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+
+/* BG-01 painted midnight sky behind the starfield (Gemini art) */
+.app-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-size: cover; background-position: center top; opacity: 0.85; }

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { update, useStore, setSetting } from '../store.js';
 import { Button, Field, Toggle, Progress } from '../components/ui.jsx';
 import Sphere from '../components/Sphere.jsx';
+import { ONBOARD_ART } from '../lib/art.js';
 import { startAmbient, stopAmbient, chime } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
 import './Onboarding.css';
@@ -41,8 +42,13 @@ export default function Onboarding() {
         <button className="ob-skip" onClick={() => finish(false)}>Skip</button>
       </div>
 
+      <div className="ob-art" aria-hidden="true">
+        {ONBOARD_ART.map((src, i) => src && <img key={i} src={src} alt="" decoding="async" className={i === page ? 'on' : ''} />)}
+      </div>
       <div className="ob-sphere">
-        <Sphere size={page === 0 ? 240 : page === 3 ? 140 : 190} onTap={() => goTo(page + 1)} label="Sphere of awareness. Tap to continue." />
+        {ONBOARD_ART[page]
+          ? <button className="ob-art-tap" style={{ height: page === 0 ? "max(250px, calc(56vh - 72px))" : [0, 240, 190, 140][page] }} onClick={() => goTo(page + 1)} aria-label="Continue" />
+          : <Sphere size={page === 0 ? 240 : page === 3 ? 140 : 190} onTap={() => goTo(page + 1)} label="Sphere of awareness. Tap to continue." />}
       </div>
 
       <div className="ob-page vx-fade" key={page}>

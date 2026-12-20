@@ -12,3 +12,7 @@
 .rm-progress span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); transition: background 0.8s; }
 .rm-progress span.on { background: var(--gold); }
 .rm-tap { color: var(--muted); font-size: 0.82em; margin: 0; }
+
+/* LD-04 painted horizon (sun over still water) under the breathing sphere */
+.rm-bg { position: absolute; left: 50%; top: 0; width: max(100%, 62vh); transform: translateX(-50%); aspect-ratio: 1; object-fit: cover; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 96%); mask-image: linear-gradient(180deg, #000 55%, transparent 96%); }
+.rm > *:not(.rm-bg) { position: relative; z-index: 1; }

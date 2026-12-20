@@ -9,6 +9,7 @@ import { speak, stopSpeaking } from '../lib/speech.js';
 import { chime } from '../lib/sound.js';
 import { buzz } from '../lib/haptics.js';
 import '../components/visuals.css';
+import { REMEMBER_BG } from '../lib/art.js';
 import './Remember.css';
 
 const LINES = [
@@ -77,6 +78,7 @@ export default function Remember() {
 
   return createPortal(
     <div className="rm" role="dialog" aria-label="Remember who I am" onClick={() => { if (!done) { buzz(6); next(); } }}>
+      <img className="rm-bg" src={REMEMBER_BG} alt="" aria-hidden="true" />
       <div className="rm-top" onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn" aria-label="Close" onClick={() => { stopSpeaking(); back(); }}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>

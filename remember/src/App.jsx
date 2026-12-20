@@ -3,6 +3,7 @@ import { useNav, setTab, TABS } from './nav.js';
 import { ROOTS, SCREENS } from './screens/index.js';
 import { useStore, prefersReducedMotion } from './store.js';
 import Starfield from './components/Starfield.jsx';
+import { BG_SKY } from './lib/art.js';
 import Onboarding from './screens/Onboarding.jsx';
 import { ToastHost } from './components/ui.jsx';
 import { buzz } from './lib/haptics.js';
@@ -37,6 +38,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="app-sky" aria-hidden="true" style={{ backgroundImage: `url(${BG_SKY})` }} />
       <Starfield />
       {!onboarded ? (
         <main className="scroll"><Onboarding /></main>

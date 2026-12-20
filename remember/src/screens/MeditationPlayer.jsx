@@ -1,5 +1,6 @@
 // Meditation player: a full-screen living visual synchronized with a guided script.
 // Narration on: speak each line, then hold the pause. Narration off: show each line ~4s, then the pause.
+import { MED_COVER } from '../lib/art.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore, addCompletion, markSlot, setSetting } from '../store.js';
@@ -333,7 +334,10 @@ export default function MeditationPlayer({ params = {} }) {
   const seg = segs[idx];
   return createPortal(
     <div className="mp" role="dialog" aria-label={`${med.title} meditation`}>
-      <MeditationVisual visual={med.visual} progress={finished ? 1 : elapsed / total} />
+      {MED_COVER[med.id] && <img className="mp-cover" src={MED_COVER[med.id]} alt="" aria-hidden="true" decoding="async" />}
+      <div className={MED_COVER[med.id] ? 'mp-motion-over-art' : undefined}>
+        <MeditationVisual visual={med.visual} progress={finished ? 1 : elapsed / total} />
+      </div>
       <div className="mp-top">
         <button className="icon-btn" aria-label="Close meditation" onClick={close}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>

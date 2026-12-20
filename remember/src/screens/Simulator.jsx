@@ -6,17 +6,19 @@ import { Screen, Button, Card, Eyebrow, Field } from '../components/ui.jsx';
 import { useLoop, useReducedMotion, fitCanvas } from '../components/Sphere.jsx';
 import { buzz } from '../lib/haptics.js';
 import { chime } from '../lib/sound.js';
+import { SIM_ART } from '../lib/art.js';
 import '../components/visuals.css';
 import './Simulator.css';
 
-const NEUTRAL = { size: 62, dark: 0.35, field: 1, jitter: 0, spikes: 0, warmth: 0, alpha: 1, dy: 0, glow: 0 };
+const W0 = { wN: 0, wA: 0, wR: 0, wO: 0, wL: 0 }; // painted thought-form weights (crossfaded)
+const NEUTRAL = { size: 62, dark: 0.35, field: 1, jitter: 0, spikes: 0, warmth: 0, alpha: 1, dy: 0, glow: 0, ...W0, wN: 1 };
 const TARGETS = {
-  attach: { size: 125, dark: 0.9, field: 0.42, jitter: 0, spikes: 0, warmth: 0, alpha: 1, dy: 0, glow: 0 },
-  resist: { size: 84, dark: 0.62, field: 0.72, jitter: 1, spikes: 1, warmth: 0, alpha: 1, dy: 0, glow: 0 },
-  observe: { size: 36, dark: 0.22, field: 1.35, jitter: 0, spikes: 0, warmth: 0.1, alpha: 0.85, dy: 0, glow: 0.1 },
-  love: { size: 52, dark: 0, field: 1.25, jitter: 0, spikes: 0, warmth: 1, alpha: 1, dy: 0, glow: 1 },
-  integrate: { size: 8, dark: 0, field: 1.45, jitter: 0, spikes: 0, warmth: 1, alpha: 0, dy: 0, glow: 1.4 },
-  drift: { size: 30, dark: 0, field: 1.3, jitter: 0, spikes: 0, warmth: 1, alpha: 0, dy: -190, glow: 0.6 },
+  attach: { ...W0, wA: 1, size: 125, dark: 0.9, field: 0.42, jitter: 0, spikes: 0, warmth: 0, alpha: 1, dy: 0, glow: 0 },
+  resist: { ...W0, wR: 1, size: 84, dark: 0.62, field: 0.72, jitter: 1, spikes: 1, warmth: 0, alpha: 1, dy: 0, glow: 0 },
+  observe: { ...W0, wO: 1, size: 36, dark: 0.22, field: 1.35, jitter: 0, spikes: 0, warmth: 0.1, alpha: 0.85, dy: 0, glow: 0.1 },
+  love: { ...W0, wL: 1, size: 52, dark: 0, field: 1.25, jitter: 0, spikes: 0, warmth: 1, alpha: 1, dy: 0, glow: 1 },
+  integrate: { ...W0, wL: 1, size: 8, dark: 0, field: 1.45, jitter: 0, spikes: 0, warmth: 1, alpha: 0, dy: 0, glow: 1.4 },
+  drift: { ...W0, wL: 1, size: 30, dark: 0, field: 1.3, jitter: 0, spikes: 0, warmth: 1, alpha: 0, dy: -190, glow: 0.6 },
 };
 
 const LESSONS = {
@@ -76,7 +78,18 @@ export default function Simulator() {
   const [credited, setCredited] = useState(false);
   const stage = useRef(null);
   const canvas = useRef(null);
-  const sim = useRef({ cur: { ...NEUTRAL }, target: { ...NEUTRAL }, W: 340, H: 340, ctx: null, t: 0, holdT: 0 });
+  const sim = useRef({ cur: { ...NEUTRAL }, target: { ...NEUTRAL }, W: 340, H: 340, ctx: null, t: 0, holdT: 0, art: null });
+  useEffect(() => {
+    // Painted thought-forms (Gemini art). Until every image decodes, the procedural form is drawn instead.
+    const art = {}; let left = Object.keys(SIM_ART).length; let live = true;
+    for (const [k, src] of Object.entries(SIM_ART)) {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => { art[k] = im; if (--left === 0 && live) sim.current.art = art; };
+      im.onerror = () => { left = -1; };
+      im.src = src;
+    }
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -124,7 +137,38 @@ export default function Simulator() {
       g.addColorStop(1, 'rgba(232,199,122,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6 + 20, 0, Math.PI * 2); ctx.fill();
     }
-    if (c.alpha > 0.01) {
+    if (c.alpha > 0.01 && s.art) {
+      const A = s.art;
+      // Corona ring behind the loving form
+      if (c.glow > 0.05) {
+        const cr = r * 3.1 + 24;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(still ? 0 : t * 0.06);
+        ctx.globalAlpha = Math.min(1, c.glow) * 0.75;
+        ctx.drawImage(A.corona, -cr, -cr, cr * 2, cr * 2); ctx.restore();
+      }
+      const flick = c.jitter > 0.1 && !still ? 0.88 + 0.12 * Math.random() : 1;
+      const breathe = still ? 1 : 1 + 0.025 * Math.sin(t * 0.9);
+      const layers = [['neutral', c.wN, 0.05], ['attach', c.wA, -0.03], ['resist', c.wR, 0.5], ['observe', c.wO, 0.04], ['love', c.wL, 0.08]];
+      for (const [k, w, spin] of layers) {
+        if (w < 0.01) continue;
+        const d = r * 1.32 * breathe * (k === 'attach' ? 1.08 : 1);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(still ? 0 : t * spin);
+        ctx.globalAlpha = Math.min(1, w * c.alpha * flick);
+        ctx.drawImage(A[k], -d, -d, d * 2, d * 2); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      // Text
+      const fs = Math.max(11, Math.min(20, r * 0.26));
+      ctx.font = `${fs}px 'Iowan Old Style', Palatino, Georgia, serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lines = wrapLines(ctx, active, r * 1.45);
+      const lightBg = c.wL + c.wO * 0.9 > 0.5;
+      const ta = 0.95 * c.alpha * Math.min(1, r / 30);
+      ctx.fillStyle = lightBg ? `rgba(40,30,20,${ta})` : `rgba(255,255,255,${ta})`;
+      ctx.shadowColor = lightBg ? 'rgba(255,245,220,0.8)' : 'rgba(5,8,25,0.95)'; ctx.shadowBlur = 8;
+      lines.forEach((l, i) => ctx.fillText(l, x, y + (i - (lines.length - 1) / 2) * fs * 1.2));
+      ctx.shadowBlur = 0;
+    } else if (c.alpha > 0.01) {
       const N = 64;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {

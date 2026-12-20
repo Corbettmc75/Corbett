@@ -1,5 +1,6 @@
 // Home — the sanctuary. Sphere, today's teaching, intention, state, schedule and progress.
 import { useMemo, useState } from 'react';
+import { SIM_ART } from '../lib/art.js';
 import { createPortal } from 'react-dom';
 import { useStore, setIntention, addMood, todayKey } from '../store.js';
 import { go } from '../nav.js';
@@ -83,7 +84,10 @@ export default function Home() {
       </div>
 
       <div className="hm-sphere">
-        <Sphere size={210} onTap={() => setWhisper((w) => w + 1)} label="Sphere of awareness. Touch to receive a reminder." />
+        <div className="hm-orb-wrap">
+          <img className="hm-corona" src={SIM_ART.corona} alt="" aria-hidden="true" />
+          <Sphere size={210} onTap={() => setWhisper((w) => w + 1)} label="Sphere of awareness. Touch to receive a reminder." />
+        </div>
         <p className="hm-whisper vx-fade" key={whisper} aria-live="polite">{WHISPERS[whisper % WHISPERS.length]}</p>
       </div>
 

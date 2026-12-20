@@ -27,3 +27,12 @@
 .hm-done li::before { content: '✦'; color: var(--gold); font-size: 0.75em; }
 .hm-done .t { color: var(--muted); font-size: 0.85em; margin-left: auto; flex: none; }
 .hm-sugg { margin: 4px 0 16px; }
+
+/* SPH-02 corona: a painted gold halo slowly turning behind the living sphere */
+.hm-orb-wrap { position: relative; display: grid; place-items: center; }
+.hm-corona { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; opacity: 0.42; pointer-events: none; animation: hm-corona-turn 90s linear infinite, hm-corona-breathe 9s ease-in-out infinite; }
+.hm-orb-wrap > :not(.hm-corona) { position: relative; }
+@keyframes hm-corona-turn { to { rotate: 360deg; } }
+@keyframes hm-corona-breathe { 0%, 100% { opacity: 0.32; scale: 0.96; } 50% { opacity: 0.5; scale: 1.03; } }
+.reduce-motion .hm-corona { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hm-corona { animation: none; } }

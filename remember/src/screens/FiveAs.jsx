@@ -8,6 +8,7 @@ import { speak, stopSpeaking } from '../lib/speech.js';
 import { detectPatterns } from '../lib/patterns.js';
 import { chime } from '../lib/sound.js';
 import { useReducedMotion } from '../components/Sphere.jsx';
+import { FA_CLOUD } from '../lib/art.js';
 import '../components/visuals.css';
 import './FiveAs.css';
 
@@ -20,7 +21,7 @@ const STEPS = [
 ];
 
 /** Break text into up to 3 short lines for the cloud. */
-function wrap(text, max = 17) {
+function wrap(text, max = 16) {
   const words = (text || '').trim().split(/\s+/).filter(Boolean);
   const lines = []; let cur = '';
   for (const w of words) {
@@ -32,13 +33,11 @@ function wrap(text, max = 17) {
   return lines;
 }
 
-const CLOUD = 'M108 168c-14 0-24-9-24-21 0-11 9-20 21-21 3-15 16-26 32-26 11 0 21 5 27 14 4-2 8-3 13-3 15 0 27 11 28 25 12 1 21 10 21 21 0 12-10 21-23 21z';
 
 function Visual({ step, release, thought, reduced, onTap }) {
   // sphere scale per step
   const sScale = [0.7, 1, 1, 1.04, 1.08][step] ?? 1;
-  const cloudFill = step >= 3 ? '#f6dfa4' : step >= 2 ? '#c9cfee' : '#8e97c4';
-  const cloudOpacity = step >= 2 ? (step >= 3 ? 0.22 : 0.18) : 0.82;
+  const cloudOpacity = step >= 3 ? 0.5 : step === 2 ? 0.42 : 0.92;
   const lines = wrap(thought);
   const sparks = useMemo(() => Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2; const d = 60 + (i % 4) * 18;
@@ -57,6 +56,8 @@ function Visual({ step, release, thought, reduced, onTap }) {
           <radialGradient id="faHalo"><stop offset="0.55" stopColor="#e8c77a" stopOpacity="0.18" /><stop offset="1" stopColor="#e8c77a" stopOpacity="0" /></radialGradient>
           <radialGradient id="faGold"><stop offset="0" stopColor="#fff3cf" stopOpacity="0.85" /><stop offset="0.45" stopColor="#f6dfa4" stopOpacity="0.4" /><stop offset="1" stopColor="#e8c77a" stopOpacity="0" /></radialGradient>
           <filter id="faSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <filter id="faGoldTint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0.45 0.45 0.2 0 0.12  0.38 0.38 0.16 0 0.06  0.22 0.22 0.1 0 0  0 0 0 1 0" /></filter>
+          <radialGradient id="faRose"><stop offset="0" stopColor="#fff2ee" stopOpacity="0.95" /><stop offset="0.4" stopColor="#e9a3a0" stopOpacity="0.7" /><stop offset="1" stopColor="#e9a3a0" stopOpacity="0" /></radialGradient>
         </defs>
         <g className={reduced ? '' : 'fa-breath'}>
           <g className="fa-t" style={{ transform: `scale(${sScale})` }}>
@@ -64,6 +65,11 @@ function Visual({ step, release, thought, reduced, onTap }) {
             <circle cx="150" cy="150" r="118" fill="url(#faSphere)" />
             <circle cx="150" cy="150" r="118" fill="none" stroke="#f6dfa4" strokeOpacity="0.35" strokeWidth="0.8" />
             <circle cx="150" cy="150" r="128" fill="none" stroke="#f6dfa4" strokeOpacity="0.12" strokeWidth="0.6" strokeDasharray="2 6" />
+            <g fill="none" stroke="#f6dfa4" strokeOpacity="0.1" strokeWidth="0.5">
+              <circle cx="150" cy="150" r="56" />
+              {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={150 + Math.cos(i * Math.PI / 3) * 56} cy={150 + Math.sin(i * Math.PI / 3) * 56} r="56" />)}
+              <path d="M150 32v236M32 150h236" />
+            </g>
           </g>
         </g>
         {/* golden light of acceptance */}
@@ -72,13 +78,17 @@ function Visual({ step, release, thought, reduced, onTap }) {
         </g>
         {/* the thought cloud */}
         <g className={`fa-t ${release === 'drift' ? 'fa-drift' : ''} ${release === 'dissolve' ? 'fa-dissolve' : ''}`}
-          style={{ transform: `scale(${step === 0 ? 0.68 : 0.8})`, opacity: 1 }}>
-          <path d={CLOUD} transform="translate(-5 -6) scale(1.06)" className="fa-cloud-shape" fill={cloudFill} fillOpacity={cloudOpacity}
-            stroke={step >= 3 ? '#fff3cf' : '#e6e9ff'} strokeOpacity={step >= 2 ? 0.75 : 0.35} strokeWidth="1.2" filter={step >= 3 ? undefined : 'url(#faSoft)'} />
-          <path d={CLOUD} transform="translate(-5 -6) scale(1.06)" fill="none" stroke={step >= 3 ? '#fff3cf' : '#e6e9ff'} strokeOpacity={step >= 2 ? 0.7 : 0.3} strokeWidth="1" />
+          style={{ transform: `scale(${step === 0 ? 0.8 : 0.9})`, opacity: 1 }}>
+          {/* painted thought cloud (FA-01); a gold-tinted copy fades in from Acceptance. The rose core is the fear beneath, seen at Acknowledgment */}
+          <g className="fa-cloud-shape" style={{ opacity: cloudOpacity }}>
+            <image href={FA_CLOUD} x="34" y="90" width="232" height="121" preserveAspectRatio="xMidYMid meet" />
+            <image href={FA_CLOUD} x="34" y="90" width="232" height="121" preserveAspectRatio="xMidYMid meet" filter="url(#faGoldTint)"
+              className="fa-cloud-shape" style={{ opacity: step >= 3 ? 1 : 0 }} />
+          </g>
+          <circle cx="150" cy="152" r="40" fill="url(#faRose)" className="fa-cloud-shape" style={{ opacity: step === 2 ? 0.95 : step >= 3 ? 0.55 : 0.3 }} />
           {lines.length > 0 && (
             <text className="fa-cloud-text" textAnchor="middle" style={{ opacity: step >= 2 ? 0.8 : 1 }}>
-              {lines.map((l, i) => <tspan key={i} x="150" y={147 + (i - (lines.length - 1) / 2) * 15}>{l}</tspan>)}
+              {lines.map((l, i) => <tspan key={i} x="150" y={152 + (i - (lines.length - 1) / 2) * 19}>{l}</tspan>)}
             </text>
           )}
         </g>

@@ -3,12 +3,13 @@ import { go } from '../nav.js';
 import { useStore } from '../store.js';
 import { COMPANIONS } from '../content/companions.js';
 import { aiAvailable, endpointHost } from '../lib/ai.js';
+import { CompanionEmblem } from '../components/Emblems.jsx';
 import './Companions.css';
 
 export function Orb({ c, size = '' }) {
   return (
     <span className={`cp-orb ${size}`} style={{ '--c': c.color }} aria-hidden="true">
-      <span className="cp-orb-glyph">{c.glyph}</span>
+      <CompanionEmblem id={c.id} color={c.color} />
     </span>
   );
 }
