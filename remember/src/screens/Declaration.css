@@ -1,0 +1,15 @@
+.dc { position: relative; min-height: calc(100vh - 160px); }
+.dc-bg { position: fixed; left: 50%; top: 46%; width: 0; height: 0; z-index: 0; pointer-events: none; }
+.dc-body { position: relative; z-index: 1; }
+.dc-lines { list-style: none; margin: 8px 0 0; padding: 0; text-align: center; cursor: pointer; min-height: 52vh; }
+.dc-line { font-family: var(--serif); font-size: 1.14em; line-height: 1.45; color: var(--white); padding: 7px 4px; opacity: 0; transform: translateY(8px); filter: blur(3px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease), filter 1.2s var(--ease), color 1s; }
+.dc-line.shown { opacity: 0.5; transform: none; filter: none; }
+.dc-line.now { opacity: 1; color: var(--gold-2); text-shadow: 0 0 18px rgba(246, 223, 164, 0.55), 0 0 2px rgba(246, 223, 164, 0.4); }
+.dc-final { font-family: var(--serif); font-style: italic; font-size: 1.45em; color: var(--gold); text-align: center; margin: 18px 0 8px; opacity: 0; transition: opacity 2s var(--ease), transform 2s var(--ease); transform: scale(0.96); text-shadow: 0 0 26px rgba(232, 199, 122, 0.6); }
+.dc-final.shown { opacity: 1; transform: none; }
+.dc-hint { text-align: center; margin: 10px 0 0; }
+.dc-modes { display: grid; gap: 12px; margin-top: 18px; }
+.dc-actions { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b)); display: flex; gap: 10px; margin: 0 -18px; padding: 16px 18px 10px; background: linear-gradient(to top, rgba(4, 8, 28, 0.9) 55%, rgba(4, 8, 28, 0)); }
+.dc-actions:empty { display: none; }
+.dc-actions .btn { flex: 1; }
+.dc-intro { text-align: center; padding-top: 18vh; }

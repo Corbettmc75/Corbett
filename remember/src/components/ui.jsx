@@ -1,5 +1,6 @@
 // Shared UI kit. All screens use these so the look stays consistent.
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { back } from '../nav.js';
 import { useDictation, speak, stopSpeaking, ttsSupported } from '../lib/speech.js';
 import { buzz } from '../lib/haptics.js';
@@ -105,14 +106,16 @@ export function Sheet({ open, onClose, title, children }) {
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Portal to <body> so the sheet sits above the tab bar on every screen.
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" />
         {title && <h2 className="sheet-title">{title}</h2>}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

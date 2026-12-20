@@ -1,0 +1,14 @@
+.sim-label { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 14px; }
+.sim-stage { position: relative; width: 100%; height: 340px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line-soft); background: radial-gradient(100% 80% at 50% 50%, rgba(20, 33, 82, 0.5), rgba(3, 6, 26, 0.6)); margin: 0 0 14px; }
+.sim-stage canvas { display: block; width: 100%; height: 100%; }
+.sim-state { position: absolute; left: 14px; top: 12px; font-size: 0.72em; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-2); opacity: 0.85; }
+.sim-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+.sim-choice { min-height: 64px; border-radius: 16px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.05); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.9em; transition: all 0.25s var(--ease); padding: 6px 2px; }
+.sim-choice svg { opacity: 0.85; }
+.sim-choice.on { border-color: var(--gold); background: rgba(232, 199, 122, 0.16); color: var(--gold-2); }
+.sim-choice.tried::after { content: '•'; color: var(--gold); line-height: 0.4; }
+.sim-choice:active { transform: scale(0.96); }
+.sim-lesson h3 { font-family: var(--serif); }
+.sim-psy { border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 12px; }
+.sim-psy .eyebrow { color: var(--teal); }
+.sim-love-next { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }

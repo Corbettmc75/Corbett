@@ -156,7 +156,7 @@ select.input, input[type='time'].input { padding-right: 15px; }
 .switch:checked::after { transform: translateX(20px); }
 
 /* ---------- Sheet / toast / dots ---------- */
-.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(2, 4, 16, 0.6); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; animation: fade 0.25s both; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(2, 4, 16, 0.6); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; animation: fade 0.25s both; }
 .sheet { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--night-2); border: 1px solid var(--line); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 10px 20px calc(24px + var(--safe-b)); animation: sheetUp 0.35s var(--ease) both; }
 .sheet-grip { width: 40px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.2); margin: 4px auto 14px; }
 .sheet-title { text-align: center; }

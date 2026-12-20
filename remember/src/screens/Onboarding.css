@@ -1,0 +1,17 @@
+.ob { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; padding: calc(14px + var(--safe-t)) 22px calc(24px + var(--safe-b)); touch-action: pan-y; }
+.ob-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.ob-skip { background: none; border: 0; color: var(--muted); min-height: 44px; padding: 0 6px; font-size: 0.92em; letter-spacing: 0.04em; }
+.ob-sphere { display: flex; justify-content: center; margin: 4px 0 0; }
+.ob-page { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; text-align: center; padding-top: 6px; }
+.ob-brand { font-family: var(--serif); font-size: 2.3em; letter-spacing: 0.32em; margin: 0 0 0.3em; padding-left: 0.32em; color: var(--white); text-shadow: 0 0 30px rgba(232, 199, 122, 0.35); }
+.ob-tag { font-family: var(--serif); font-style: italic; font-size: 1.28em; color: var(--gold-2); }
+.ob-big { font-family: var(--serif); font-size: 1.5em; line-height: 1.35; color: var(--white); margin: 0 0 0.6em; }
+.ob-resp { text-align: left; margin: 6px 0 0; padding: 0; list-style: none; }
+.ob-resp li { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+.ob-resp li:last-child { border-bottom: 0; }
+.ob-resp b { font-family: var(--serif); font-weight: 400; color: var(--gold-2); min-width: 98px; }
+.ob-resp span { color: var(--text); font-size: 0.95em; }
+.ob-resp .ob-heal b { color: var(--gold); }
+.ob-form { text-align: left; }
+.ob-note { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
+.ob-foot { padding-top: 14px; }

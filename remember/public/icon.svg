@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#142152"/>
+      <stop offset="0.55" stop-color="#060B22"/>
+      <stop offset="1" stop-color="#03061A"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F6DFA4" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#E8C77A" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#E8C77A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="42%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#FFFBEF"/>
+      <stop offset="0.28" stop-color="#F6DFA4"/>
+      <stop offset="0.7" stop-color="#E8C77A"/>
+      <stop offset="1" stop-color="#B8913F"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="210" fill="url(#halo)"/>
+  <g fill="none" stroke="#E8C77A" stroke-opacity="0.32" stroke-width="2">
+    <circle cx="256" cy="256" r="150"/>
+    <circle cx="256" cy="181" r="75"/>
+    <circle cx="256" cy="331" r="75"/>
+    <circle cx="191" cy="218.5" r="75"/>
+    <circle cx="321" cy="218.5" r="75"/>
+    <circle cx="191" cy="293.5" r="75"/>
+    <circle cx="321" cy="293.5" r="75"/>
+  </g>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#F6DFA4" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="2 9"/>
+  <circle cx="256" cy="256" r="74" fill="url(#orb)"/>
+  <circle cx="232" cy="230" r="20" fill="#FFFFFF" fill-opacity="0.55"/>
+  <g fill="#F7F3EA">
+    <circle cx="86" cy="98" r="2"/><circle cx="420" cy="82" r="1.6"/><circle cx="446" cy="388" r="2"/>
+    <circle cx="70" cy="410" r="1.4"/><circle cx="380" cy="150" r="1.2"/><circle cx="128" cy="330" r="1.2"/>
+  </g>
+</svg>

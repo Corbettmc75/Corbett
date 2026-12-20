@@ -1,0 +1,39 @@
+/* REMEMBER — shared visual components (.vx-) */
+.vx-starfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+
+.vx-sphere { position: relative; margin: 0 auto; touch-action: manipulation; -webkit-user-select: none; user-select: none; border-radius: 50%; }
+.vx-sphere canvas { display: block; width: 100%; height: 100%; }
+.vx-sphere.vx-tap { cursor: pointer; }
+.vx-sphere:focus-visible { outline: 2px solid var(--gold); outline-offset: -10%; }
+
+/* Breath-pacing ring (used by Remember and FiveAs) */
+.vx-breath { position: relative; display: grid; place-items: center; }
+.vx-breath svg { overflow: visible; }
+.vx-breath-label { position: absolute; font-family: var(--serif); font-size: 0.95em; color: var(--gold-2); letter-spacing: 0.08em; transition: opacity 0.8s; }
+
+/* Gentle crossfading text block */
+.vx-fade { animation: vxFade 1.1s var(--ease) both; }
+@keyframes vxFade { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.reduce-motion .vx-fade { animation: vxFadeOnly 0.8s ease both !important; animation-duration: 0.8s !important; }
+@keyframes vxFadeOnly { from { opacity: 0; } to { opacity: 1; } }
+
+/* Sacred geometry mandala (SVG) */
+.vx-mandala { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.5; }
+.vx-mandala g.vx-spin { transform-origin: 50% 50%; transform-box: fill-box; animation: vxSpin 240s linear infinite; }
+.vx-mandala g.vx-spin-rev { transform-origin: 50% 50%; transform-box: fill-box; animation: vxSpin 360s linear infinite reverse; }
+@keyframes vxSpin { to { transform: rotate(360deg); } }
+.reduce-motion .vx-mandala g { animation: none !important; }
+
+/* Gold glowing button */
+.vx-glow-btn {
+  position: relative; display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px;
+  min-height: 58px; padding: 14px 22px; border-radius: 999px; border: 1px solid rgba(246, 223, 164, 0.45);
+  background: radial-gradient(140% 220% at 50% 0%, rgba(246, 223, 164, 0.22), rgba(232, 199, 122, 0.06) 60%, rgba(6, 11, 34, 0.4));
+  color: var(--gold-2); font-family: var(--serif); font-size: 1.12em; letter-spacing: 0.04em;
+  box-shadow: 0 0 30px rgba(232, 199, 122, 0.18), inset 0 0 18px rgba(246, 223, 164, 0.08);
+  transition: transform 0.2s var(--ease), box-shadow 0.4s;
+}
+.vx-glow-btn::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; box-shadow: 0 0 24px 2px rgba(232, 199, 122, 0.25); animation: vxGlow 5s ease-in-out infinite; pointer-events: none; }
+.vx-glow-btn:active { transform: scale(0.98); }
+@keyframes vxGlow { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.reduce-motion .vx-glow-btn::before { animation: none !important; opacity: 0.6; }

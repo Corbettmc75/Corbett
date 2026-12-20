@@ -1,0 +1,14 @@
+.rm { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; background: radial-gradient(110% 70% at 50% 38%, rgba(24,38,94,0.7) 0%, rgba(7,13,40,0.82) 55%, rgba(3,6,26,0.9) 100%); overflow: hidden; -webkit-user-select: none; user-select: none; }
+.rm-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: calc(10px + var(--safe-t)) 14px 0; position: relative; z-index: 2; }
+.rm-sphere { position: relative; margin-top: 2vh; display: grid; place-items: center; }
+.rm-ring { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.rm-ring circle { transform-origin: 50% 50%; transform-box: fill-box; transition: transform 5s cubic-bezier(0.45, 0, 0.55, 1), opacity 5s; }
+.rm-breath { margin: -4px 0 0; font-size: 0.78em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-2); opacity: 0.7; min-height: 1.4em; }
+.rm-text { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 30px; text-align: center; }
+.rm-line { font-family: var(--serif); font-size: 1.6em; line-height: 1.4; color: var(--white); text-shadow: 0 0 24px rgba(246, 223, 164, 0.35); max-width: 18em; margin: 0; }
+.rm-line.rm-last { color: var(--gold-2); font-style: italic; }
+.rm-foot { width: 100%; max-width: 420px; padding: 0 22px calc(22px + var(--safe-b)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rm-progress { display: flex; gap: 6px; }
+.rm-progress span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); transition: background 0.8s; }
+.rm-progress span.on { background: var(--gold); }
+.rm-tap { color: var(--muted); font-size: 0.82em; margin: 0; }

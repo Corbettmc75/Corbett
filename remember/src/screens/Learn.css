@@ -1,0 +1,34 @@
+/* Understanding library — prefix .lrn- */
+.lrn-intro { margin: 4px 0 20px; }
+
+.lrn-section h2 { margin-bottom: 0.3em; }
+.lrn-section p { margin-bottom: 0; }
+.lrn-swatches { display: flex; gap: 6px; margin-top: 12px; }
+.lrn-swatches span { width: 22px; height: 6px; border-radius: 3px; opacity: 0.9; }
+
+.lrn-items { list-style: none; margin: 0; padding: 0; }
+.lrn-item { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+.lrn-item h3 { margin: 0 0 2px; }
+.lrn-item-main { flex: 1; min-width: 0; display: block; }
+.lrn-snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lrn-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.95em;
+  color: var(--gold-2); border: 1px solid var(--line); }
+.lrn-item.lrn-accented { border-left: 3px solid var(--lrn-accent); }
+.lrn-item.lrn-accented .lrn-num { color: var(--lrn-accent); border-color: var(--lrn-accent); }
+
+.lrn-article { padding-top: 6px; }
+.lrn-h { font-size: 1.85em; line-height: 1.2; margin: 0 0 10px; }
+.lrn-h.lrn-accented { border-left: 3px solid var(--lrn-accent); padding-left: 14px; }
+.lrn-meta { justify-content: space-between; margin-bottom: 18px; }
+
+.lrn-prose { font-size: 1.06em; line-height: 1.72; color: var(--text); max-width: 36em; }
+.lrn-prose p { margin: 0 0 1.15em; }
+.lrn-prose .lrn-first { font-family: var(--serif); font-size: 1.14em; line-height: 1.6; color: var(--white); }
+.lrn-article[style] .lrn-prose { border-left: 3px solid var(--lrn-accent); padding-left: 16px; }
+.lrn-label { font-family: var(--serif); font-weight: 400; font-style: italic; color: var(--lrn-accent, var(--gold)); }
+
+.lrn-pager { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 22px; }
+.lrn-pager .btn { min-width: 0; padding-left: 14px; padding-right: 14px; }
+.lrn-pager-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.reduce-motion .lrn .page-in { animation: none; }

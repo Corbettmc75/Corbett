@@ -1,0 +1,29 @@
+.hm-greet { text-align: center; margin: 2px 0 0; }
+.hm-greet h1 { font-size: 1.7em; margin: 0; text-shadow: 0 0 24px rgba(232, 199, 122, 0.2); }
+.hm-greet p { margin: 2px 0 0; }
+.hm-sphere { display: flex; flex-direction: column; align-items: center; margin: 0 0 4px; }
+.hm-whisper { min-height: 1.6em; margin: -6px 0 10px; font-family: var(--serif); font-style: italic; color: var(--gold-2); text-align: center; }
+.hm-actions { display: grid; gap: 12px; margin: 0 0 22px; }
+.hm-actions .btn-urgent { letter-spacing: 0.03em; }
+.hm-teach-title { font-family: var(--serif); font-size: 1.2em; color: var(--white); margin: 0 0 0.35em; }
+.hm-teach-text { font-family: var(--serif); font-size: 1.06em; line-height: 1.55; color: var(--text); }
+.hm-teach-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.hm-intent { font-family: var(--serif); font-size: 1.18em; font-style: italic; color: var(--gold-2); margin: 0; }
+.hm-intent.empty { color: var(--muted); font-style: normal; font-family: var(--sans); font-size: 1em; }
+.hm-slot { display: flex; align-items: center; gap: 14px; }
+.hm-slot-time { flex: none; min-width: 64px; text-align: center; padding: 8px 6px; border-radius: 14px; background: rgba(232, 199, 122, 0.1); border: 1px solid var(--line); color: var(--gold-2); font-size: 0.86em; line-height: 1.2; }
+.hm-slot-time.due { background: rgba(232, 199, 122, 0.22); }
+.hm-slot .grow { flex: 1; min-width: 0; }
+.hm-slot h3 { margin: 0; }
+.hm-slot p { margin: 0; }
+.hm-prog { display: flex; align-items: center; gap: 18px; }
+.hm-ring { flex: none; position: relative; width: 92px; height: 92px; }
+.hm-ring svg { transform: rotate(-90deg); }
+.hm-ring circle { transition: stroke-dashoffset 1.2s var(--ease); }
+.hm-ring-num { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1.1; }
+.hm-ring-num b { font-family: var(--serif); font-weight: 400; font-size: 1.5em; color: var(--white); display: block; }
+.hm-done { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.hm-done li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 0.92em; }
+.hm-done li::before { content: '✦'; color: var(--gold); font-size: 0.75em; }
+.hm-done .t { color: var(--muted); font-size: 0.85em; margin-left: auto; flex: none; }
+.hm-sugg { margin: 4px 0 16px; }
