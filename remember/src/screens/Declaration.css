@@ -9,7 +9,7 @@
 .dc-final.shown { opacity: 1; transform: none; }
 .dc-hint { text-align: center; margin: 10px 0 0; }
 .dc-modes { display: grid; gap: 12px; margin-top: 18px; }
-.dc-actions { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b)); display: flex; gap: 10px; margin: 0 -18px; padding: 16px 18px 10px; background: linear-gradient(to top, rgba(4, 8, 28, 0.9) 55%, rgba(4, 8, 28, 0)); }
+.dc-actions { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 0 -18px; padding: 16px 18px 10px; background: linear-gradient(to top, rgba(4, 8, 28, 0.9) 55%, rgba(4, 8, 28, 0)); }
 .dc-actions:empty { display: none; }
 .dc-actions .btn { flex: 1; }
 .dc-intro { text-align: center; padding-top: 18vh; }

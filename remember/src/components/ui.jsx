@@ -146,7 +146,8 @@ export function toast(msg) { toastSet?.(msg); }
 export function ToastHost() {
   const [msg, setMsg] = useState('');
   useEffect(() => { toastSet = (m) => { setMsg(m); clearTimeout(toastSet.t); toastSet.t = setTimeout(() => setMsg(''), 2600); }; return () => { toastSet = null; }; }, []);
-  return <div className={`toast ${msg ? 'show' : ''}`} role="status" aria-live="polite">{msg}</div>;
+  // Tap to dismiss.
+  return <div className={`toast ${msg ? 'show' : ''}`} role="status" aria-live="polite" title={msg || undefined} onClick={() => setMsg('')}>{msg}</div>;
 }
 
 /** Labelled toggle switch. */

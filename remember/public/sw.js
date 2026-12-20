@@ -1,13 +1,22 @@
 /* REMEMBER service worker — offline-first.
    Navigations: network first, fall back to the cached app shell.
    Same-origin assets: cache first, then cache new files as they are fetched. */
-const VERSION = 'remember-v1';
+const VERSION = 'remember-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => Promise.all(SHELL.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
+      .then((cache) => Promise.all(SHELL.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})))
+        // Also precache the hashed JS/CSS bundles the shell references; the first page load
+        // fetched them before this worker existed, so they would otherwise be missing offline.
+        .then(() => fetch('./index.html', { cache: 'reload' }))
+        .then((res) => res.text())
+        .then((html) => {
+          const urls = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg|png|webmanifest))"/g)].map((m) => new URL(m[1], self.registration.scope).href);
+          return Promise.all([...new Set(urls)].map((u) => cache.add(u).catch(() => {})));
+        })
+        .catch(() => {}))
       .then(() => self.skipWaiting()),
   );
 });
@@ -33,13 +42,14 @@ self.addEventListener('fetch', (event) => {
           if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); }
           return res;
         })
-        .catch(async () => (await caches.match('./index.html')) || (await caches.match('./')) || Response.error()),
+        .catch(async () => (await caches.match('./index.html', { ignoreVary: true })) || (await caches.match('./', { ignoreVary: true })) || Response.error()),
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => {
+    // ignoreVary: module scripts are CORS requests (Origin header) and servers often send Vary: Origin.
+    caches.match(req, { ignoreVary: true }).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res && res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }

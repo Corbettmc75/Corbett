@@ -10,7 +10,7 @@
 
 /* Thumb-reach action bar: sticks above the tab bar */
 .fl-actions {
-  position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b) + 6px); z-index: 4;
+  position: sticky; bottom: 6px; /* .scroll padding already clears the tab bar */ z-index: 4;
   display: flex; gap: 10px; align-items: center; padding: 14px 0 4px; margin-top: 18px;
   background: linear-gradient(to top, rgba(6, 11, 34, 0.92) 60%, rgba(6, 11, 34, 0));
 }

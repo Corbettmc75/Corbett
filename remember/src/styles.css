@@ -54,7 +54,8 @@ a { color: var(--gold); }
 
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
 .scroll { position: relative; z-index: 1; flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px); }
-.page-in { animation: pageIn 0.5s var(--ease) both; }
+/* backwards (not both): after the entrance, no transform stays on .page-in, so position:fixed children stay viewport-fixed. */
+.page-in { animation: pageIn 0.5s var(--ease) backwards; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Screen ---------- */
@@ -163,8 +164,8 @@ select.input, input[type='time'].input { padding-right: 15px; }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
-.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 18px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60; background: var(--glass-strong); border: 1px solid var(--line); color: var(--gold-2); padding: 10px 18px; border-radius: 999px; transition: all 0.3s var(--ease); backdrop-filter: blur(12px); font-size: 0.92em; max-width: 90vw; text-align: center; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 18px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60; background: var(--glass-strong); border: 1px solid var(--line); color: var(--gold-2); padding: 10px 16px; border-radius: 18px; transition: all 0.3s var(--ease); backdrop-filter: blur(12px); font-size: 0.92em; line-height: 1.35; width: max-content; max-width: min(90vw, 480px); text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
 
 .dots { display: flex; gap: 6px; justify-content: center; margin: 4px 0 18px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); transition: all 0.3s; }

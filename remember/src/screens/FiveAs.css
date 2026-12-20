@@ -17,7 +17,7 @@
 .fa-line { font-family: var(--serif); font-size: 1.22em; line-height: 1.45; color: var(--white); margin: 0 auto 0.7em; max-width: 26em; }
 .fa-hint { margin-top: 2px; }
 .fa-note { font-family: var(--serif); font-style: italic; color: var(--gold-2); text-align: center; margin: 14px 4px; font-size: 0.98em; }
-.fa-nav { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b)); display: flex; gap: 10px; margin: 14px -18px 0; padding: 18px 18px 10px; z-index: 3; background: linear-gradient(to top, rgba(4, 8, 28, 0.96) 60%, rgba(4, 8, 28, 0)); }
+.fa-nav { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 14px -18px 0; padding: 18px 18px 10px; z-index: 3; background: linear-gradient(to top, rgba(4, 8, 28, 0.96) 60%, rgba(4, 8, 28, 0)); }
 .fa-nav .btn { flex: 1; }
 .fa-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 14px; }
 .fa-done { text-align: center; }

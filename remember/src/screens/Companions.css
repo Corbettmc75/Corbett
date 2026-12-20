@@ -79,9 +79,10 @@
 .cp-starters { margin: 6px 0 4px; }
 
 .cp-composer {
-  position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); z-index: 4;
+  /* .scroll already reserves the tab bar in its padding-bottom, and sticky offsets are measured inside that padding. */
+  position: sticky; bottom: 8px; z-index: 4;
   margin-top: 14px; padding: 10px; border-radius: var(--radius);
-  background: var(--glass-strong); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(var(--glass-strong), var(--glass-strong)), var(--night-2); /* opaque: text scrolling beneath never shows through */ border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   display: flex; gap: 8px; align-items: flex-end;
 }
 .cp-composer .field { flex: 1; margin: 0; }
@@ -109,4 +110,4 @@
 @keyframes cpRise { from { opacity: 0; transform: translateY(14px) scale(0.98); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
 .reduce-motion .cp-persp, .reduce-motion .cp-synth { animation-name: fade; }
 .cp-waiting { text-align: center; padding: 18px 0; }
-.cp-actions { margin-top: 18px; position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); }
+.cp-actions { margin-top: 18px; position: sticky; bottom: 8px; }

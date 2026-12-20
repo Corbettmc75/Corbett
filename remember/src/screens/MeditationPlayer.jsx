@@ -309,7 +309,9 @@ export default function MeditationPlayer({ params = {} }) {
     else { setPlaying(true); }
   };
   const skip = (d) => {
-    buzz(6); token.current++; stopSpeaking(); speaking.current = false;
+    buzz(6);
+    if (d > 0 && idx >= segs.length - 1) { complete(); return; } // skipping past the last line finishes the practice
+    token.current++; stopSpeaking(); speaking.current = false;
     const n = Math.max(0, Math.min(segs.length - 1, idx + d));
     setIdx(n); setSegT(0);
   };
