@@ -18,7 +18,7 @@ const PRACTICES = {
       'About one minute left. Keep resting in the same ordinary way.',
       'Nearly finished. Stay still until you hear the closing sound.'] },
   breath: { name: 'Breath awareness', short: 'Focused attention', about: 'Rest attention on the feeling of natural breathing. Each time you notice you have wandered and come back is one repetition.',
-    expect: 'Slower breathing can creep in by itself and lift HRV and coherence. Record breaths per minute so you can tell.',
+    expect: 'Slower breathing can creep in by itself and lift HRV and coherence. The report shows breathing beside them.',
     cues: [
       'Bring your attention to the feeling of breathing. Choose one place: the nostrils, the chest, or the belly.',
       'Let the breath be natural. Do not slow it down or deepen it. Just feel it.',
@@ -46,7 +46,7 @@ const PRACTICES = {
       'About one minute left. Rest your whole attention in the chest.',
       'Feel the chest once more, exactly as it is now.'] },
   grat: { name: 'Gratitude', short: 'Positive emotion', about: 'Recall specific moments and stay with the felt sense of appreciation, not a list of reasons.',
-    expect: 'A strong effect on mood is plausible. An EEG signature you could recognize at the forehead is not established.',
+    expect: 'Its best-known effect is on mood, which a headband cannot read. No EEG signature at the forehead is established.',
     cues: [
       'Bring to mind one small thing from the last day that you are glad about. Keep it specific.',
       'See where you were. Remember the light, the sounds, and who was there.',
@@ -74,7 +74,7 @@ const PRACTICES = {
       'About one minute left. Take in the hillside as a whole.',
       'See it once more, and know you can return here.'] },
   obs: { name: 'Pure observation', short: 'Open monitoring', about: 'Notice thoughts, sounds and sensations arriving and leaving, without following any of them. This is the practice closest to your own philosophy.',
-    expect: 'The most relevant measure is your own observer rating. No band on the headband shows who is observing.',
+    expect: 'A settling body with a steady signal is what the headband can show. No band shows who is observing.',
     cues: [
       'Let your attention be wide open. There is nothing to focus on, and nothing to keep out.',
       'Notice whatever is here: a sound, a sensation, a thought. Let each one come and go.',
@@ -82,7 +82,7 @@ const PRACTICES = {
       'You might quietly name it: thinking, hearing, feeling. Then let the name go too.',
       'Notice that thoughts arrive by themselves. You did not choose the last one.',
       'If you find you have been carried away, that noticing is already the return.',
-      'Is there an effort to observe? Let that effort be one more thing that is seen.',
+      'Any effort to observe can be noticed too. Let that effort be one more thing that is seen.',
       'Sounds, feelings, and thoughts all appear in the same open space.',
       'Nothing needs to be pushed away, and nothing needs to be held.',
       'About one minute left. Rest as the noticing, and let everything else move.',
@@ -125,7 +125,7 @@ const RELEASE = {
   fear: { name: 'Fear', cues: relCues('fear',
     'Recall one small worry you are carrying now. Choose a three out of ten, not the biggest one.',
     'Hear what the fear predicts. Add these words in front: I notice the thought that.',
-    'Fear tries to keep us safe. Ask if there is one useful thing it is pointing to.',
+    'Fear tries to keep us safe. Notice one useful thing it may be pointing to.',
     'If there is a sensible step, promise to take it later. For now, feel the chair holding you.') },
   attachment: { name: 'Attachment', cues: relCues('grasping',
     'Bring to mind one thing you are holding tightly: an outcome, an object, or an approval. Keep it small.',
@@ -139,12 +139,24 @@ const RELEASE = {
     'Leave the part that is not yours where it is, just for these minutes. Feel what that is like.') },
 };
 PRACTICES.rel = { name: 'Release', short: 'Name it, feel it, let it be', about: 'Pick something mild, name it, find it in the body, and let it be there. Four themes, one sit each: shame, fear, attachment and control.',
-  expect: 'Heart rate may rise here. Turning toward something uncomfortable is activating, so these sits are judged on the charge rating and are kept out of the calm ranking.', cues: RELEASE.shame.cues };
+  expect: 'Heart rate may rise here. Turning toward something uncomfortable is activating, so these sits get their own report and stay out of the ranking.', cues: RELEASE.shame.cues };
+
+// Baseline sits end with one minute of open eyes, so the alpha check needs no extra recording.
+const BASE_CUES = PRACTICES.rest.cues.slice(0, 9).concat('Now open your eyes. Rest them on one still point, and keep your face relaxed.', 'Keep looking softly at that point until you hear the closing sound.');
+
+// The direction shown in a report. Chosen by rule from body and alpha; an interpretation, not a measurement.
+const DIRECTION = {
+  soft: ['Softer', 'Your body was working during this sit. Let the next hours have less effort in them.', 'Unclench the jaw, drop the shoulders, and let each out-breath finish by itself.'],
+  wide: ['Wider', 'Your body settled while the alpha signal did not rise. The next step is room around the mind.', 'Let sounds, thoughts and sensations share one open space. Follow none of them.'],
+  ground: ['More grounded', 'The alpha signal rose while your body did not settle. Bring the quiet down into the body.', 'Feel your feet, your seat and your hands before you speak or act.'],
+  steady: ['Steadier', 'Body and signal moved toward rest together. There is nothing to add, only something to carry.', 'Stand up slowly and keep one tenth of your attention in the body as you go.'],
+  still: ['More patient', 'Little changed in this sit. An ordinary sit is part of the pattern, not a failure.', 'Sit again tomorrow in the same way. Let repetition do the work.'],
+};
 
 const DEVICE = [
   ['Heart rate', 'Pulse', 'Optical sensor on the forehead counts beats.', 'Most dependable', 'Scored'],
   ['HRV', 'Pulse', 'Beat-to-beat variation in a one-minute window. Flowtime does not say which HRV statistic it reports, so do not compare your number with other devices.', 'Useful within you', 'Scored'],
-  ['Coherence', 'Pulse', 'Whether your heart rate rises and falls in a smooth, regular rhythm. Flowtime itself ties it to breathing 5 seconds in and 5 seconds out.', 'Useful, follows breathing', 'Shown separately'],
+  ['Coherence', 'Pulse', 'How smooth and regular the rise and fall of your heart rate is. The report calculates it from the heart-rate recording, so it will not match Flowtime’s own coherence time.', 'Useful, follows breathing', 'Shown separately'],
   ['Breathing rate', 'Pulse or motion', 'The app shows a respiration wave. How the headband derives it is not explained.', 'Use as a check', 'Explains coherence'],
   ['Alpha, 8 to 14 Hz', 'EEG', 'Rhythm that usually strengthens with closed eyes, but mostly at the back of the head, where this headband has no sensor.', 'Usable if it passes your check', 'Scored'],
   ['Theta, 4 to 7 Hz', 'EEG', 'Real frontal theta exists, but blinks and eye movement land in the same range.', 'Cautious', 'Tracked'],
@@ -159,15 +171,15 @@ const CHALLENGES = [
   ['More alpha and theta means a deeper meditation.', 'Reviews do not agree. A 2015 systematic review found alpha and theta were most often raised. A 2026 meta-analysis found effects for alpha, beta and gamma but none for theta. A 2024 trial of beginners found alpha went down during meditation compared with rest. So there is no “good” direction to chase. We measure your own pattern.', ['lomas', 'meta26', 'novice24']],
   ['A gamma burst is a sign of awakening.', 'When researchers temporarily paralyzed volunteers, power above 20 Hz fell 10 to 200 times. Most of it had been muscle. Your sensors sit directly on the forehead muscle, so clench your jaw during a test recording and you may well see a “gamma burst”.', ['whitham', 'gonch']],
   ['The headband shows my heart and brain in coherence.', 'It does not compare the two. Coherence here means a smooth heart-rate rhythm, taken from pulse alone. In EEG research, “coherence” means something else entirely: how two brain sites move together. Flowtime does not document reporting that.', ['ftcoh', 'ftrt']],
-  ['If heart practice gives high coherence, love caused it.', 'Slow breathing near six breaths a minute produces the same pattern mechanically. HeartMath reports that positive emotion can do it without deliberate breathing, but it also sells coherence training, so treat that as a claim to test. Your test: did coherence rise while your breathing rate stayed the same?', ['zacc', 'hm']],
+  ['If heart practice gives high coherence, love caused it.', 'Slow breathing near six breaths a minute produces the same pattern mechanically. HeartMath reports that positive emotion can do it without deliberate breathing, but it also sells coherence training, so treat that as a claim to test. It gains weight only when coherence rises while breathing rate stays the same.', ['zacc', 'hm']],
   ['Thirty days will tell me the best practice.', 'It will give you a strong candidate. In a simulation of this exact plan, if one practice were truly better by one full standard deviation, the 20-day screen would pick it 59% of the time (chance is 17%). If all six were identical, the “winner” would still look good by luck. That is why the last 10 days retest the leader from scratch.', []],
-  ['The data can show that I am the awareness behind my thoughts.', 'No recording can. Every reading would be the same whether awareness is fundamental or is something brains do. What can be tested is humbler and still valuable: when you take the observer’s stance, do you feel less fused with thoughts, and does your body settle?', []],
-  ['Shame, fear, attachment and control are negative and should be released.', 'Each one does a job. Fear warns, shame guards belonging, attachment bonds, control plans. “I am not my shame” can also become a way to avoid an apology or a decision. So the aim here is to loosen the grip, not to delete the feeling, and one question afterwards asks if it needs action.', []],
-  ['The practice that feels best is working best.', 'Your ratings follow your hopes, and you cannot be blinded to which practice you are doing. So you record what you expect before each sit, sensor and felt scores stay separate, and the ranking is sealed until day 20.', []],
+  ['The data can show that I am the awareness behind my thoughts.', 'No recording can. Every reading would be the same whether awareness is fundamental or is something brains do. What can be tested is humbler and still valuable: whether your body settles when you take the observer’s stance.', []],
+  ['Shame, fear, attachment and control are negative and should be released.', 'Each one does a job. Fear warns, shame guards belonging, attachment bonds, control plans. “I am not my shame” can also become a way to avoid an apology or a decision. So the aim here is to loosen the grip, not to delete the feeling. If something needs action, take it.', []],
+  ['A report can tell me who I need to become.', 'It can read your state for twelve minutes: whether the pulse slowed and the signal shifted. It cannot read character, wisdom or worth. The direction in each report is a practice suggestion chosen by simple rules, and is labeled that way.', []],
 ];
 
 const LENS = [
-  ['I am the awareness in which thoughts appear.', 'Learning to see thoughts as passing events is a trainable skill, called decentering. You rate it after every sit.'],
+  ['I am the awareness in which thoughts appear.', 'Learning to see thoughts as passing events is a trainable skill, called decentering. It is felt from inside, and the headband does not measure it.'],
   ['The one who observes is never disturbed.', 'The sense of being an observer is itself an experience, and it comes and goes. Contemplative traditions disagree here too: Advaita calls the witness the true self, while many Buddhist schools say to look for it and find no one.'],
   ['Naming a feeling frees me from it.', 'Putting feelings into words lowered amygdala response in brain imaging. A 2026 review found the effect on how people actually feel is less consistent.'],
   ['Love is my true nature.', 'Loving-kindness programs improve wellbeing compared with doing nothing. Against other active programs, the advantage was not significant.'],
