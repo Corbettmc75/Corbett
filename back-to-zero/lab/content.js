@@ -138,6 +138,22 @@ const RELEASE = {
     'Wanting control often guards against uncertainty. Notice which part of this is truly yours to do.',
     'Leave the part that is not yours where it is, just for these minutes. Feel what that is like.') },
 };
+PRACTICES.abund = { name: 'Abundance', short: 'Enough, already here', about: 'Notice what is already present and sufficient, in the body, in people and in the day.',
+  expect: 'Like gratitude, its known effect is on mood, which a headband cannot read. Compare it with your quiet rest.',
+  cues: [
+    'Feel the support under you. For this moment, you are held, and there is nothing to get.',
+    'Notice the air arriving by itself. There is enough of it for this breath, and the next.',
+    'Bring to mind one thing you already have that once felt far away. Let it be enough for now.',
+    'Notice where the body feels full or warm, even a little. Rest there.',
+    'Think of one kindness that has come to you freely. Let yourself receive it again.',
+    'If the mind lists what is missing, let the list pass by. Come back to what is here.',
+    'Picture something you can give today: attention, patience, or a kind word. Notice there is plenty.',
+    'Let the chest be wide. Receiving and giving can happen in the same breath.',
+    'Nothing has to be earned in this moment. Let the sense of enough spread through the body.',
+    'About one minute left. Rest in what is already here.',
+    'Carry one word with you: enough.'] };
+PRACTICES.silent = { name: 'Silent meditation', short: 'No guidance', about: 'Nine minutes of silence, with a voice only at the start and near the end.', expect: 'With no guidance the mind wanders more. That is part of the practice.',
+  cues: ['Sit in silence now. Return to the present whenever you notice you have left it.', '', '', '', '', '', '', '', '', 'About one minute left.', ''] };
 PRACTICES.rel = { name: 'Release', short: 'Name it, feel it, let it be', about: 'Pick something mild, name it, find it in the body, and let it be there. Four themes, one sit each: shame, fear, attachment and control.',
   expect: 'Heart rate may rise here. Turning toward something uncomfortable is activating, so these sits get their own report and stay out of the ranking.', cues: RELEASE.shame.cues };
 

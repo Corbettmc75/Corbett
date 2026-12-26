@@ -2,7 +2,6 @@
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const NAV = [['today', 'Today'], ['journal', 'Journal'], ['roadmap', 'Roadmap'], ['sky', 'Sky'], ['teachings', 'Teachings'], ['lab', 'Lab']];
 const ui = { view: 'today', text: LS.get('btz-draft') || '', held: [], msg: '', s: null, busy: '', arm: '', find: '', more: 12, calm: new Set(), form: null, edit: false };
 let ask = null, timer = null, cities = null;
 const X = () => LAB.extra(), map = () => X()['btz-map'] || { present: {} }, prof = () => X()['btz-profile'] || {}, now = () => new Date();
@@ -142,10 +141,10 @@ V.mydata = () => { const a = entries().length, f = LAB.all().lab.sits.length; re
 const settle = () => $('#zero header').style.setProperty('--settle', ui.s ? Math.min(1, ui.s.el / ui.s.len) : 0);
 const inLab = () => /^lab(-|$)/.test(location.hash.slice(1));
 const where = () => { const h = location.hash.slice(1); if (/^pattern-/.test(h) && PATTERNS[h.slice(8)]) return ['pattern', h.slice(8)]; if (h === 'my-data') return ['mydata']; return ['today', 'journal', 'roadmap', 'sky', 'teachings', 'support'].includes(h) ? [h] : ['today']; };
-function head() { const [v, k] = where(); if (!inLab()) document.body.classList.toggle('sit', !!ui.s); settle(); $('#zh').innerHTML = ui.s ? session() : H[v](k); }
+function head() { const [v, k] = where(); if (!inLab() && !APP.on()) document.body.classList.toggle('sit', !!ui.s); settle(); $('#zh').innerHTML = ui.s ? session() : H[v](k); }
 function render() {
-  const lab = inLab(), [v, k] = where(), on = lab ? 'lab' : v === 'pattern' ? 'roadmap' : v; $('#zero').hidden = lab; $('#lab').hidden = !lab;
-  $$('.mainnav').forEach(n => n.innerHTML = NAV.map(([a, l]) => `<a href="#${a}" ${on === a ? 'aria-current="page"' : ''}>${l}</a>`).join('')); if (lab) { if (!LAB.busy()) document.body.classList.remove('sit'); return; }
+const lab = inLab(), app = APP.on(), [v, k] = where(); APP.render(); $('#zero').hidden = lab || app; $('#lab').hidden = !lab; $('#foot').hidden = app; if (app) return;
+  if (lab) { if (!LAB.busy()) document.body.classList.remove('sit'); return; }
   const keep = ['more', 'bdate', 'btime', 'bplace', 'bname'].map(i => [i, document.getElementById(i)?.value, document.activeElement?.id === i]).filter(x => x[1] != null);
   head(); $('#zm').innerHTML = ui.s ? '' : V[v](k); for (const [i, val, foc] of keep) { const e = document.getElementById(i); if (e && !(i === 'more' && ui.sent)) { e.value = val; if (foc) e.focus({ preventScroll: true }); } } ui.sent = false;
   $$('#zm .store').forEach(e => e.textContent = LAB.db.note);
@@ -192,7 +191,7 @@ document.addEventListener('submit', async e => { const f = e.target; if (!['writ
   else { const t = $('textarea', f).value.trim(), id = f.dataset.id; if (!t || ui.busy) return; const d = structuredClone(X()[id]), bad = CRISIS.test(t); d.turns.push({ w: 'me', t }); d.pat = [...new Set([...spot(t), ...(d.pat || [])])].slice(0, 3); if (bad) d.safe = true; if (!await save(id, d)) return render(); ui.sent = true; ui.note = ''; render(); if (!bad) reflect(id); }
 });
 addEventListener('btz-data', () => { if (!typing() && !ui.busy && !ui.s) render(); });
-let was = location.hash; addEventListener('hashchange', () => { if (ui.s) { clearInterval(timer); LAB.hush(); ui.s = null; } if (!inLab()) LAB.end(); ui.msg = ''; ui.arm = ''; ui.note = ''; render(); if (inLab()) LAB.redraw(); if (was !== location.hash) scrollTo(0, 0); was = location.hash; });
+let was = location.hash; addEventListener('hashchange', () => { if (ui.s) { clearInterval(timer); LAB.hush(); ui.s = null; } if (!inLab() && location.hash.slice(1) !== 'sit') LAB.end(); ui.msg = ''; ui.arm = ''; ui.note = ''; render(); if (inLab()) LAB.redraw(); if (was !== location.hash) scrollTo(0, 0); was = location.hash; });
 function start(s = {}) { if (s.zero) { ui.text = s.zero.text || ui.text; ui.held = s.zero.held || []; ui.form = s.zero.form || null; ui.edit = !!s.zero.edit; } LAB.start(s); render(); if (inLab()) LAB.redraw(); window.claude?.use?.('sample').then(x => { ask = x; if (!typing() && !ui.s) render(); }).catch(() => {}); }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ ...LAB.snap(), zero: { text: ui.text, held: ui.held, form: ui.form, edit: ui.edit } })); hot?.ready ? hot.ready(d => start(d || {})) : start();
 }

@@ -39,7 +39,7 @@ void main(){
   col += vec3(.10,.42,.34) * exp(-abs(r - still * 1.02) * 9.) * .35;
   col *= mix(1.25, .45, settle);
   vec2 s = gl_FragCoord.xy / res;
-  float shade = veil > .5 ? smoothstep(.20, .74, s.x) : smoothstep(.72, .38, s.y);
+  float shade = veil > 1.5 ? smoothstep(.34, .66, s.y) : veil > .5 ? smoothstep(.20, .74, s.x) : smoothstep(.72, .38, s.y);
   col *= mix(.10, 1., shade) ;
   gl_FragColor = vec4(vec3(.022,.040,.040) + col, 1.);
 }`;
@@ -49,11 +49,11 @@ const build = () => { const mk = (k, s) => { const x = gl.createShader(k); gl.sh
   prog = gl.createProgram(); mk(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'); mk(gl.FRAGMENT_SHADER, FS); gl.linkProgram(prog); gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
   for (const n of ['res', 'c', 't', 'settle', 'R', 'veil']) U[n] = gl.getUniformLocation(prog, n); };
-const draw = () => { const b = head.getBoundingClientRect(), k = Math.min(1.5, devicePixelRatio || 1, 1300 / b.width), W = Math.round(b.width * k), H = Math.round(b.height * k);
+const draw = () => { const b = (head.id === 'ah' ? cv : head).getBoundingClientRect(); if (!b.width) return; const k = Math.min(1.5, devicePixelRatio || 1, 1300 / b.width), W = Math.round(b.width * k), H = Math.round(b.height * k);
   if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
   const e = head.querySelector('.dial, .ring, .clouds12, .wheel')?.getBoundingClientRect(), wide = b.width > 760, on = e && e.width;
   gl.uniform2f(U.res, W, H); gl.uniform2f(U.c, (on ? e.left + e.width / 2 - b.left : b.width * .8) * k, H - (on ? e.top + e.height / 2 - b.top : b.height / 2) * k);
-  gl.uniform1f(U.R, (on ? e.width / 2 : 90) * k); gl.uniform1f(U.t, clockT); gl.uniform1f(U.settle, settle); gl.uniform1f(U.veil, wide ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  gl.uniform1f(U.R, (on ? e.width / 2 : 90) * k); gl.uniform1f(U.t, clockT); gl.uniform1f(U.settle, settle); gl.uniform1f(U.veil, head.id === 'ah' ? 2 : wide ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
 const loop = now => { raf = requestAnimationFrame(loop); if (now - last < 32) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
   const goal = +(head.style.getPropertyValue('--settle') || 0); settle += (goal - settle) * Math.min(1, dt * .6); clockT += dt * (1 - .8 * settle); draw(); };
 const wakeUp = () => { cancelAnimationFrame(raf); if (!prog || document.hidden || !seen) return; if (calm.matches) draw(); else raf = requestAnimationFrame(loop); };

@@ -2,7 +2,16 @@
 
 Checked 26 December 2026 from Entertech's public pages and repositories. Nothing here has been compiled or tried on a headband.
 
-**Short answer: yes, it is possible.** Entertech, the maker of Flowtime, publishes an iOS SDK that connects to the headband over Bluetooth and collects raw EEG and heart rate. It needs a native app. A web page on an iPhone cannot do it, because Safari has no Web Bluetooth.
+**Short answer: yes, it is possible.** Entertech, the maker of Flowtime, publishes an iOS SDK that connects to the headband over Bluetooth and collects raw EEG and heart rate. Safari on iPhone has no Web Bluetooth, so a page or Home Screen app there cannot do it alone.
+
+## Now built into the app (`headset.js`)
+
+The app speaks to the headband itself, in any browser with Web Bluetooth: Chrome or Edge on Android, Mac and Windows, and the Bluefy browser on iPhone. It has been tested only against a stand-in that sends packets in the documented format, never on a real headband.
+
+- Identifiers share the suffix `-1212-ABCD-1523-785FEABCD123`: `0000FF10` advertised, `FF21` commands, `FF31` brain data, `FF32` sensor contact, `FF51` heart rate.
+- `0x05` starts brain and heart data together, `0x06` stops it. Contact detection has to be on first.
+- Heart rate arrives as one number, calculated once a second. There is no beat-to-beat timing, so **HRV cannot be measured this way** and the app says so. Coherence is calculated from the rhythm of the heart rate.
+- Brainwave shares are calculated on the device. They are not interchangeable with Flowtime's, so the app keeps a separate baseline for each source.
 
 ## What Entertech offers
 
@@ -13,7 +22,7 @@ Checked 26 December 2026 from Entertech's public pages and repositories. Nothing
 | [Offline analysis SDK](https://github.com/Entertech/Enter-Affective-Offline-Authentication-SDK) | The same kind of analysis without a network | The published one is for Android. I found no public iOS version |
 | [Raw signal format](https://developer.entertech.cn/docs/data/raw-data-protocol/eeg-data-protocol) | Documents the EEG packets: 20 bytes, two channels, 250 samples a second | Makes our own on-device analysis possible |
 
-## Recommendation
+## Recommendation for a native app
 
 Use the Bluetooth SDK, and calculate the brainwave bands on the phone.
 
@@ -28,7 +37,7 @@ The Affective Cloud route is quicker, and it gives Flowtime-style scores. It als
 1. The licence of the Bluetooth SDK. Its package file says MIT, but I could not find the licence file it refers to.
 2. Commercial use, the cost of an app key, and where cloud data is stored.
 3. Whether an offline iOS SDK is available on request.
-4. Whether the headband sends beat-to-beat timing or only a heart-rate number. HRV and coherence depend on this.
+4. Whether any command makes the headband send beat-to-beat timing, which HRV needs.
 
 ## Risks
 

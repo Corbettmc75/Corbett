@@ -12,8 +12,8 @@ const example = exampleData();
 const cur = () => ui.ex ? example : real;
 const f1 = x => x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1), sg = x => x == null ? '–' : (x > 0.04 ? '+' : x < -0.04 ? '−' : '') + Math.abs(x).toFixed(1);
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-const cname = (c, t) => c ? PRACTICES[c].name + (t ? ': ' + RELEASE[t].name.toLowerCase() : '') : 'Your leading practice';
-const cuesFor = (c, t, base) => base ? BASE_CUES : t ? RELEASE[t].cues : PRACTICES[c].cues;
+const cname = (c, t) => c === 'free' ? 'Free meditation' : c ? PRACTICES[c].name + (t ? ': ' + RELEASE[t].name.toLowerCase() : '') : 'Your leading practice';
+const cuesFor = (c, t, base) => c === 'free' ? [] : base ? BASE_CUES : t ? RELEASE[t].cues : PRACTICES[c].cues;
 const src = ks => ks.length ? '<small class="mut">Sources: ' + ks.map(k => `<a href="${SOURCES[k][1]}">${esc(SOURCES[k][0].startsWith('Flowtime Help') ? 'Flowtime: ' + SOURCES[k][0].split(': ')[1] : SOURCES[k][0].split(':')[0])}</a>`).join('; ') + '</small>' : '';
 
 // ---------- storage ----------
@@ -65,8 +65,9 @@ async function advance() {
 const pooled = (D, A, c) => { const F = D.set.finalists; return headToHead(A.scored, D.set.sched.map(x => x.st === 'final' ? { ...x, f: F.indexOf(F[x.f]) } : x), F.indexOf(c)); };
 
 // ---------- hero ----------
+const openDial = p => { const C = 2 * Math.PI * 130; return `<svg class="dial" viewBox="0 0 320 320" role="img" aria-label="Session timer"><circle cx="160" cy="160" r="150" fill="#060a0a" opacity=".86"/><circle cx="160" cy="160" r="130" fill="none" stroke="#2b7f6b" stroke-width="7"/><circle cx="160" cy="160" r="130" fill="none" stroke="#ff8a66" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p.el % 600) / 600 * C} ${C}" transform="rotate(-90 160 160)"/><text x="160" y="179" font-size="58">${clock(p.el)}</text></svg>`; };
 function dial() {
-  const p = ui.play, el = p ? p.el : 0, R = 130, C = 2 * Math.PI * R, solo = p?.solo, tot = solo ? SIT : TOTAL;
+  const p = ui.play; if (p?.open) return openDial(p); const el = p ? p.el : 0, R = 130, C = 2 * Math.PI * R, solo = p?.solo, tot = solo ? SIT : TOTAL;
   const ang = s => (s / tot) * 360 - 90, tick = s => { const a = ang(s) * Math.PI / 180; return `<circle cx="${160 + R * Math.cos(a)}" cy="${160 + R * Math.sin(a)}" r="2.4" fill="#eef3ec" opacity=".8"/>`; };
   const rest = !solo && el < REST, left = !p ? 'ready' : p.done ? 'done' : clock((rest ? REST : tot) - el);
   const arc = (from, len, col, w) => `<circle cx="160" cy="160" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${len / tot * C} ${C}" transform="rotate(${ang(from)} 160 160)"/>`;
@@ -87,7 +88,7 @@ function heroToday() {
 // ---------- today ----------
 const FIELDS = [['alpha', 'Alpha %'], ['beta', 'Beta %'], ['theta', 'Theta %'], ['delta', 'Delta %'], ['gamma', 'Gamma %'], ['hr', 'Heart rate'], ['hrv', 'HRV, ms'], ['resp', 'Breaths / min'], ['att', 'Attention'], ['rel', 'Relaxation']];
 function csvBox() {
-  const c = ui.csv; if (!c) return '';
+  const c = ui.csv; if (!c || c.app && inLab()) return '';
   const opt = k => `<select id="map-${k}" data-map="${k}"><option value="">Not in file</option>${c.x.cols.map(o => `<option value="${o.i}" ${String(c.map[k]) === String(o.i) ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>`;
   return `<div class="box"><h3>This file needs a hand</h3><p>${esc(c.why)}</p><div class="two" style="gap:12px 20px"><label class="l">Session<select id="csvrow">${c.x.sessions.map((s, i) => `<option value="${i}" ${i === c.row ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label><label class="l">Recording length, minutes<input type="number" id="csvmin" step="0.1" value="${c.min.toFixed(1)}"></label>${FIELDS.map(([k, l]) => `<label class="l">${l}${opt(k)}</label>`).join('')}</div><div class="row" style="margin-top:12px"><button class="go" data-a="csvfill">Make my report</button><button data-a="csvx">Cancel</button></div></div>`;
 }
@@ -208,19 +209,28 @@ const viewEvidence = () => `<section><div class="two" style="align-items:center"
 // ---------- player ----------
 let tts = null, dl = null, timer = null, wake = null, ac = null;
 function chime() { try { ac ??= new AudioContext(); ac.resume(); for (const [f, d] of [[396, 0], [594, .02]]) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + d; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 3.5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 3.6); } } catch {} }
-const say = t => { if (tts && !ui.mute) tts.speak(t, { voice: 'airy', rate: .85, language: 'en' }).catch(e => { if (e?.code === 'not_granted') { tts = null; hero(); } }); };
-function play(c, t, solo, base) { ui.await = false; ui.play = { c, t, solo, base, el: 0, cue: solo ? -2 : -1, last: Date.now(), paused: false, done: false }; chime(); if (!solo) say('Close your eyes. Let the jaw be loose. No technique yet. Stay still for three minutes.'); navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {}); clearInterval(timer); timer = setInterval(tick, 500); render(); scrollTo(0, 0); }
+const spoken = () => !tts && !window.claude?.use && 'speechSynthesis' in window ? speechSynthesis : null; // installed copy: the phone's own voice
+const say = t => { if (!t || ui.mute) return; const v = spoken(); if (v) { v.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .82; u.lang = 'en'; return v.speak(u); } if (tts) tts.speak(t, { voice: 'airy', rate: .85, language: 'en' }).catch(e => { if (e?.code === 'not_granted') { tts = null; hero(); } }); };
+function play(c, t, solo, base, more = {}) { ui.await = false; ui.play = { ...more, c, t, solo, base, el: 0, cue: solo ? -2 : -1, last: Date.now(), paused: false, done: false }; chime(); if (!solo) say(more.open ? 'Close your eyes. Settle in your own way, and stop whenever you are ready.' : 'Close your eyes. Let the jaw be loose. No technique yet. Stay still for three minutes.'); navigator.wakeLock?.request('screen').then(w => wake = w).catch(() => {}); clearInterval(timer); timer = setInterval(tick, 500); render(); scrollTo(0, 0); }
 function tick() {
   const p = ui.play; if (!p) return; const now = Date.now(); if (!p.paused && !p.done) p.el += (now - p.last) / 1000; p.last = now; if (p.paused || p.done) return;
+  if (p.open) { $('#dial') && ($('#dial').innerHTML = dial()); return tell('lab-tick'); }
   const off = p.solo ? 0 : REST, t = p.el - off, i = CUE_TIMES.filter(x => x <= t).length - 1, idx = t < 0 ? -1 : i;
-  if (p.el >= off + SIT) { p.done = true; p.cue = 11; p.el = off + SIT; chime(); setTimeout(() => say('The session is complete. When you are ready, open your eyes, and stop the recording.'), 2500); clearInterval(timer); wake?.release?.().catch(() => {}); return hero(); }
-  if (idx !== p.cue) { p.cue = idx; if (idx === 0) chime(); if (idx >= 0) { const line = cuesFor(p.c, p.t, p.base)[idx]; setTimeout(() => ui.play === p && say(line), idx === 0 ? 1800 : 0); } hero(); } else { $('#dial').innerHTML = dial(); $('#lab header').style.setProperty('--settle', Math.min(1, p.el / (p.solo ? SIT : TOTAL))); }
+  if (p.el >= off + SIT) { p.done = true; p.cue = 11; p.el = off + SIT; chime(); setTimeout(() => say(p.live ? 'The session is complete. Open your eyes when you are ready.' : 'The session is complete. When you are ready, open your eyes, and stop the recording.'), 2500); clearInterval(timer); wake?.release?.().catch(() => {}); return hero(); }
+  if (idx !== p.cue) { p.cue = idx; if (idx === 0) chime(); if (idx >= 0) { const line = cuesFor(p.c, p.t, p.base)[idx]; setTimeout(() => ui.play === p && say(line), idx === 0 ? 1800 : 0); } hero(); } else { $('#dial').innerHTML = dial(); $('#lab header').style.setProperty('--settle', Math.min(1, p.el / (p.solo ? SIT : TOTAL))); tell('lab-tick'); }
 }
-function stop() { const p = ui.play; clearInterval(timer); tts?.stop?.(); wake?.release?.().catch(() => {}); ui.play = null; ui.await = p?.done && !p.solo; render(); if (ui.await) $('#bring')?.scrollIntoView(); }
+const quiet = () => { tts?.stop?.(); spoken()?.cancel(); };
+function stop() {
+  const p = ui.play; clearInterval(timer); quiet(); wake?.release?.().catch(() => {}); ui.play = null;
+  // Which practice this was travels with the account, so the recording can be added from another device.
+  ui.await = p && !p.solo && (p.done || p.el >= 240) ? { at: new Date().toISOString(), c: p.c, t: p.t || null, trial: !!p.trial && p.done } : false;
+  if (ui.await && !p.live) put('btz-wait', ui.await).then(changed).catch(() => {}); render(); if (ui.await && inLab()) $('#bring')?.scrollIntoView();
+}
 
 // ---------- render ----------
 const VIEWS = { today: viewToday, practices: viewPractices, results: viewResults, protocol: viewProtocol, evidence: viewEvidence };
-function hero() { const P = ui.play; if (inLab()) document.body.classList.toggle('sit', !!P); $('#lab header').style.setProperty('--settle', P ? Math.min(1, P.el / (P.solo ? SIT : TOTAL)) : 0); const show = ui.tab === 'today' || ui.play; $('#hero').innerHTML = show ? heroToday() : ''; $('#hero').style.display = show ? '' : 'none'; }
+const tell = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
+function hero() { const P = ui.play; if (inLab()) document.body.classList.toggle('sit', !!P); $('#lab header').style.setProperty('--settle', P ? Math.min(1, P.el / (P.solo ? SIT : TOTAL)) : 0); const show = ui.tab === 'today' || ui.play; $('#hero').innerHTML = show ? heroToday() : ''; $('#hero').style.display = show ? '' : 'none'; tell('lab-view'); }
 function plots() { const D = cur(); $$('[data-line]').forEach(e => { const s = (ui.tab === 'today' ? real : D).sits.find(x => x.id === e.dataset.id); if (s?.line) e.innerHTML = lineChart(s, e.dataset.line, Math.max(280, e.clientWidth)); }); if (!$('[data-plot]')) return; const A = analyse(D.sits, eegOK(D).ok); $$('[data-plot]').forEach(e => { const w = Math.max(280, e.clientWidth); e.innerHTML = e.dataset.plot === 'strip' ? strip(A, ui.metric, w) : trend(A, D, w); }); }
 function render() {
   const open = $$('#main details[open]').map(d => $('summary', d).textContent);
@@ -235,24 +245,83 @@ const csvText = () => { const A = analyse(real.sits, eegOK(real).ok), k = FIELDS
 const setPath = (o, k, v) => { const [a, b] = k.split('.'); if (b) o[a][b] = v; else o[a] = v; };
 
 // Saving a sit is automatic: a readable recording goes straight to its report.
-async function record(r, sid) {
-  const { n, sl, c, t } = slotInfo(); ui.busy = true;
-  try { await put('sit-' + n + '-' + Date.now().toString(36), JSON.parse(JSON.stringify({ n, st: sl.st, cond: c, theme: t, at: new Date().toISOString(), sid: sid || null, bad: !!r.bad, before: r.before, during: r.during, line: r.line || null, eo: r.eo ?? null, ec: r.ec ?? null })));
-    ui.csv = null; ui.draft = null; ui.msg = ''; ui.await = false; if (screened(real)) await advanceFinal(); }
+async function record(r, sid, more = {}) {
+  const { n, sl, c, t } = slotInfo(), id = 'sit-' + n + '-' + Date.now().toString(36); ui.busy = true;
+  try { await put(id, JSON.parse(JSON.stringify({ n, st: sl.st, cond: c, theme: t, at: new Date().toISOString(), sid: sid || null, ...more, bad: !!r.bad, before: r.before, during: r.during, line: r.line || null, eo: r.eo ?? null, ec: r.ec ?? null })));
+    ui.csv = null; ui.draft = null; ui.msg = ''; ui.await = false; if (extra['btz-wait']) await del('btz-wait').catch(() => {}); if (screened(real)) await advanceFinal(); }
   catch (e) { ui.msg = 'Not saved: ' + String(e.message || e.code).replace(/\.$/, '') + '. Add the file again in a moment.'; }
-  ui.busy = false; render(); if (!ui.msg) $('#rep')?.scrollIntoView();
+  ui.busy = false; render(); if (!ui.msg && inLab()) $('#rep')?.scrollIntoView(); return ui.msg ? null : id;
 }
 const advanceFinal = () => real.set.finalists?.length ? null : advance();
 function fromFile(x, row, map, min) {
   const r = x.sessions[row].r, base = slotInfo().sl.st === 'base'; return windows(r, map, min, guessUnit(r, map), base);
 }
 const sidOf = (x, row) => { const t = x.sessions[row].r.join('|'); let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return String(h); };
+// ---------- the app: any recording in, one result out ----------
+const waiting = () => { const w = ui.await || extra['btz-wait']; return w && Date.now() - Date.parse(w.at || 0) < 864e5 ? w : null; };
+const forget = async () => { ui.await = false; if (extra['btz-wait']) await del('btz-wait').catch(() => {}); };
+const everything = () => [...real.sits, ...Object.entries(extra).filter(([k]) => k.startsWith('read-')).map(([id, d]) => ({ ...d, id }))];
+function results() {
+  const E = eegOK(real).ok, A = analyse(real.sits, E), all = everything(), Y = yardstick(all);
+  return all.map(x => { const R = x.src === 'shot' ? {} : readState(x, A, E); return { ...x, body: R.body, alpha: R.alpha, score: score(x, Y, E), state: settled(x, E), name: x.cond ? cname(x.cond, x.theme) : 'Meditation' }; }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const slotIs = (c, t) => { const s = slotInfo(); return !!s.sl && s.c === c && (s.t || null) === (t || null); };
+// What to do next. While the thirty-sit test runs, its shuffled order decides, so the comparison stays fair.
+function next() {
+  const { n, sl, c, t } = slotInfo(), L = learn(everything(), eegOK(real).ok), nm = k => { const [a, b] = k.split(':'); return { c: a, t: b || null }; };
+  const pick = !real.set ? { c: 'rest', t: null, why: 'Sets your personal baseline. 1 of 4.' } : sl && c ? { c, t, why: sl.st === 'base' ? `Sets your personal baseline. ${n + 1} of 4.` : sl.st === 'final' ? (sl.rest ? 'Checks your leading meditation against plain rest.' : 'Your leading meditation, tested once more.') : 'Next in your fair comparison of every technique.' } : L.best.ready ? { ...nm(L.best.k), why: 'Your highest scores so far.' } : { c: real.set?.finalists?.[0] || 'breath', t: null, why: 'Your leading meditation so far.' };
+  return { ...pick, name: cname(pick.c, pick.t) };
+}
+async function begin(c, t, live) {
+  ui.msg = ''; try { ac ??= new AudioContext(); ac.resume(); } catch {} ui.busy = true;
+  try { await advance(); } catch (e) { ui.busy = false; ui.msg = 'Not started: ' + (e.message || e.code); render(); return false; } ui.busy = false;
+  const trial = slotIs(c, t); play(c, t, false, trial && slotInfo().sl.st === 'base', { trial, live, open: c === 'free' }); return true;
+}
+const hash = t => { let h = 0; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return String(h); };
+const oops = e => { ui.msg = 'Not saved: ' + String(e.message || e.code).replace(/\.$/, '') + '. Try again in a moment.'; return null; };
+// A guided sit that followed the shuffled order joins the experiment. Everything else is kept beside it.
+async function keep(row, map, min, src, when) {
+  const sid = hash(row.join('|')), dup = everything().find(r => r.sid === sid); if (dup) return dup.id;
+  if (!(min >= 3)) { ui.msg = 'That recording is under three minutes, which is too short to read.'; return null; }
+  const old = when && Date.now() - when > 26 * 36e5, w = old ? null : waiting(), unit = guessUnit(row, map), M = measure(row, map, min, unit), more = { src, ser: M.ser, min: M.min };
+  if (w?.trial && min >= 11.5 && min <= 16 && slotIs(w.c, w.t)) return record(windows(row, map, min, unit, slotInfo().sl.st === 'base'), sid, more);
+  const id = 'read-' + Date.now().toString(36);
+  try { await put(id, JSON.parse(JSON.stringify({ at: new Date(when || Date.now()).toISOString(), cond: w?.c || null, theme: w?.t || null, sid, ...more, bad: !!M.bad, before: M.before, during: M.during }))); if (w) await forget(); changed(); return id; } catch (e) { return oops(e); }
+}
+// The recording's own start time, when the file prints one, so older sessions land on their real day.
+const startOf = r => { for (const c of r) { const m = String(c).length < 40 && /(20\d\d)[-/](\d\d?)[-/](\d\d?)[ T]+(\d\d?):(\d\d)/.exec(c), t = m && +new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); if (t && t <= Date.now()) return t; } return null; };
+async function read(file) {
+  ui.msg = ''; ui.csv = null; try {
+    const text = await file.text(); if (/^\s*\{/.test(text)) return await restore(text);
+    const x = readExport(text); if (!x) { ui.msg = 'This file has no recording in it. In Data Manager, export again with raw data.'; return null; }
+    const row = x.row, g = x.guess, r0 = x.sessions[row].r, min = minutesOf(r0, g); if (g.hr != null || BANDS.every(k => g[k] != null)) return await keep(r0, g, min, 'file', startOf(r0));
+    ui.csv = { x, row, map: g, min: min || 12, app: true, why: 'The column names were not recognized. Match them once here.' }; render(); return null;
+  } catch { ui.msg = 'This file could not be read.'; return null; }
+}
+// Values Claude read from Flowtime screenshots: session averages only. Anything out of range or unseen is left out.
+async function shots(v) {
+  ui.msg = ''; const lim = { hr: [30, 200], hrv: [1, 300], att: [0, 100], rel: [0, 100], alpha: [0, 100], beta: [0, 100], theta: [0, 100], delta: [0, 100], gamma: [0, 100], cohTime: [0, 100] }, d = {};
+  for (const k in lim) { const x = typeof v?.[k] === 'number' ? v[k] : null; if (x != null && x >= lim[k][0] && x <= lim[k][1]) d[k] = x; }
+  const sum = BANDS.reduce((a, k) => a + (d[k] ?? NaN), 0); if (!(sum > 88 && sum < 112)) BANDS.forEach(k => delete d[k]);
+  if (!Object.keys(d).length) { ui.msg = 'No Flowtime numbers could be read from that picture. Try the report screen, or the exported file.'; return null; }
+  const min = typeof v.minutes === 'number' && v.minutes > 0 && v.minutes < 300 ? v.minutes : null, sid = hash('shot' + JSON.stringify([d, min])), dup = everything().find(r => r.sid === sid); if (dup) return dup.id;
+  const w = waiting(), id = 'read-' + Date.now().toString(36); try { await put(id, { at: new Date().toISOString(), cond: w?.c || null, theme: w?.t || null, sid, src: 'shot', min, bad: false, before: {}, during: d }); await forget(); changed(); return id; } catch (e) { return oops(e); }
+}
+// A Back to Zero download, brought into another copy of the app. Nothing already here is overwritten.
+async function restore(text) {
+  let o; try { o = JSON.parse(text); } catch { ui.msg = 'This file could not be read.'; return null; } if (!o?.lab || !o?.zero) { ui.msg = 'This is not a Back to Zero file.'; return null; }
+  const has = new Set([...real.sits.map(s => s.id), ...Object.keys(extra)]); let n = 0; try {
+    if (o.lab.set && !real.set) { await put('settings', o.lab.set); n++; }
+    for (const { id, ...s } of Array.isArray(o.lab.sits) ? o.lab.sits : []) if (/^sit-[\w-]+$/.test(id) && !has.has(id)) { await put(id, s); n++; }
+    for (const [id, d] of Object.entries(o.zero)) if (/^(btz|jr|read)-[\w-]+$/.test(id) && !has.has(id)) { await put(id, d); n++; }
+    ui.msg = n ? 'Your saved record is here now.' : 'Everything in that file was already here.'; changed(); } catch (e) { oops(e); } render(); return null;
+}
 const ACT = {
   example() { ui.ex = !ui.ex; ui.msg = ''; if (ui.tab !== 'results') location.hash = 'lab-results'; else render(); },
-  async play() { ui.msg = ''; try { ac ??= new AudioContext(); ac.resume(); } catch {} ui.busy = true; try { await advance(); } catch (e) { ui.busy = false; ui.msg = 'Not started: ' + (e.message || e.code); return render(); } ui.busy = false; const { sl, c, t } = slotInfo(); play(c, t, false, sl.st === 'base'); },
+  async play() { ui.msg = ''; try { ac ??= new AudioContext(); ac.resume(); } catch {} ui.busy = true; try { await advance(); } catch (e) { ui.busy = false; ui.msg = 'Not started: ' + (e.message || e.code); return render(); } ui.busy = false; const { sl, c, t } = slotInfo(); play(c, t, false, sl.st === 'base', { trial: true }); },
   solo(b) { play(b.dataset.c, b.dataset.t || null, true); },
-  pause() { const p = ui.play; p.paused = !p.paused; p.last = Date.now(); if (p.paused) tts?.stop?.(); hero(); },
-  stop, voice() { ui.mute = !ui.mute; if (ui.mute) tts?.stop?.(); LS.set('fml-mute', ui.mute); hero(); },
+  pause() { const p = ui.play; p.paused = !p.paused; p.last = Date.now(); if (p.paused) quiet(); hero(); },
+  stop, voice() { ui.mute = !ui.mute; if (ui.mute) quiet(); LS.set('fml-mute', ui.mute); hero(); },
   metric(b) { ui.metric = b.dataset.c; const y = scrollY; render(); scrollTo(0, y); },
   async copy(b) { const t = cuesFor(b.dataset.c, b.dataset.t), txt = cname(b.dataset.c, b.dataset.t) + '\n0:00  Close your eyes. Rest quietly for three minutes.\n' + t.map((x, i) => clock(REST + CUE_TIMES[i]) + '  ' + x).join('\n') + '\n12:00  The session is complete.'; try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch { b.textContent = 'Copy was blocked'; } },
   async export() { try { await navigator.clipboard.writeText(csvText()); ui.msg = 'Copied. Paste it into any spreadsheet.'; } catch { ui.msg = 'Copying was blocked by the browser.'; } render(); },
@@ -260,7 +329,7 @@ const ACT = {
   async del(b) { const id = b.dataset.c; if (ui.arm !== id) { ui.arm = id; return render(); } ui.arm = ''; try { await del(id); } catch (e) { ui.msg = 'Not deleted: ' + (e.message || e.code); } render(); },
   async reset() { if (ui.arm !== 'reset') { ui.arm = 'reset'; return render(); } ui.arm = ''; try { for (const s of real.sits.slice()) await del(s.id); await del('settings'); ui.draft = null; location.hash = 'lab'; } catch (e) { ui.msg = 'Not everything was deleted: ' + (e.message || e.code); } render(); },
   csvx() { ui.csv = null; render(); },
-  async csvfill() { const c = ui.csv, r = fromFile(c.x, c.row, c.map, c.min); await record(r, sidOf(c.x, c.row)); },
+  async csvfill() { const c = ui.csv; if (c.app) { ui.msg = ''; const id = await keep(c.x.sessions[c.row].r, c.map, c.min, 'file', startOf(c.x.sessions[c.row].r)); if (id) { ui.csv = null; tell('lab-result', id); } else { c.why = ui.msg || c.why; render(); } return; } const r = fromFile(c.x, c.row, c.map, c.min); await record(r, sidOf(c.x, c.row)); },
   async typed() { const d = getDraft(), has = k => d.before[k] != null && d.during[k] != null; if (!has('hr') && !has('alpha')) { $('#msg').textContent = 'Heart rate or alpha is needed, for both rest and practice.'; return; } await record(d); },
 };
 document.addEventListener('click', e => {
@@ -282,7 +351,7 @@ const inLab = () => /^lab(-|$)/.test(location.hash.slice(1));
 const route = () => { if (!inLab()) return; const h = location.hash.slice(5) || 'today', old = ui.tab; ui.tab = VIEWS[h] ? h : 'today'; ui.arm = ''; if (old !== ui.tab) ui.msg = ''; render(); };
 addEventListener('hashchange', route); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(plots, 120); });
 ui.mute = !!LS.get('fml-mute');
-function start(s = {}) { if (s.draft) ui.draft = s.draft; if (s.ex) ui.ex = true; render(); route(); boot(); window.claude?.use?.('tts').then(t => { tts = t; hero(); changed(); }).catch(() => {}); window.claude?.use?.('downloads').then(d => { dl = d; if ($('#dl')) $('#dl').hidden = !d; changed(); }).catch(() => {}); }
+function start(s = {}) { if (s.draft) ui.draft = s.draft; if (s.ex) ui.ex = true; render(); route(); boot(); window.claude?.use?.('tts').then(t => { tts = t; hero(); changed(); }).catch(() => {}); if (!window.claude?.use) dl = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }; window.claude?.use?.('downloads').then(d => { dl = d; if ($('#dl')) $('#dl').hidden = !d; changed(); }).catch(() => {}); }
 // What the rest of Back to Zero may use. The lab hands over a finished finding, never raw readings.
 function finding() {
   const D = real, sits = D.sits.filter(s => !s.bad).length; if (!D.set || !screened(D)) return { sits };
@@ -290,10 +359,13 @@ function finding() {
   return { sits, c: lead, name: lead && PRACTICES[lead].name, tested, held: tested && T.p != null && T.p < .05, faded: tested && T.avg <= 0 };
 }
 window.LAB = {
+  results, read, shots, waiting, forget, next, begin, keep, learn: () => learn(everything(), eegOK(real).ok), nameOf: k => { const [a, b] = k.split(':'); return cname(a, b); },
+  async finish() { const p = ui.play; stop(); return p; }, count: () => everything().filter(s => !s.bad).length, say2: m => { ui.msg = m; },
+  view: () => { const p = ui.play; return { ready: ['cloud', 'local'].includes(db.mode) && !ui.busy, msg: ui.msg, fix: ui.csv?.app ? csvBox() : '', dial: dial(), play: p && { el: p.el, name: cname(p.c, p.t), open: p.open, live: p.live, len: p.open ? 900 : p.solo ? SIT : TOTAL, done: p.done, paused: p.paused }, cue: p && (p.open ? 'Rest here as long as you like.' : p.cue < 0 ? 'Close your eyes. Settle for three minutes.' : p.done ? (p.live ? 'You are back at zero.' : 'You are back at zero. Stop the Flowtime recording.') : cuesFor(p.c, p.t, p.base).slice(0, p.cue + 1).filter(Boolean).at(-1)) }; },
   start, put, del, db, finding, say, chime,
   snap: () => ({ draft: ui.draft, ex: ui.ex }), all: () => ({ lab: real, zero: extra }), extra: () => extra,
-  redraw: () => render(), busy: () => !!ui.play, end() { if (ui.play) stop(); }, hush: () => tts?.stop?.(), voice: () => !!tts,
-  muted: () => ui.mute, mute(v) { ui.mute = v; LS.set('fml-mute', v); if (v) tts?.stop?.(); }, dl: () => dl,
+  redraw: () => render(), busy: () => !!ui.play, end() { if (ui.play) stop(); }, hush: quiet, voice: () => !!tts || !!spoken(),
+  muted: () => ui.mute, mute(v) { ui.mute = v; LS.set('fml-mute', v); if (v) quiet(); }, dl: () => dl,
   sound() { try { ac ??= new AudioContext(); ac.resume(); } catch {} },
 };
 }
