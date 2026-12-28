@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Song player</title>
+<meta name="claude:search" content="A song player and mastering tool. A person opens an audio file from their phone or computer, hears it on a spinning record with fuller bass, equalization and compression, switches between the original and the new mix, adjusts four sliders and saves the result. Marigold page with a large black vinyl record. Also called an audio enhancer or mixing desk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f2ad2e;--ink:#22100a;--deck:#22100a;--on:#fff3dc;--red:#c8321f;--line:#22100a40}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#3a160d;--ink:#fff0d6;--line:#fff0d640}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#3a160d;--ink:#fff0d6;--line:#fff0d640}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:24px 18px 48px;display:grid;gap:26px;justify-items:center}
+h1{font-size:34px;line-height:1.05;margin:0;text-align:center;overflow-wrap:anywhere}p{margin:0}
+canvas{width:min(78vw,380px);aspect-ratio:1;display:block;touch-action:none;cursor:pointer}
+section{width:100%;max-width:440px;display:grid;gap:16px}
+button,label.b{font:600 18px Outfit,system-ui,sans-serif;min-height:56px;border-radius:28px;border:0;display:grid;place-items:center;padding:8px 22px;cursor:pointer;background:var(--red);color:#fff;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:28px;overflow:hidden}.two button{background:none;color:var(--ink);border-radius:0;min-height:50px}.two [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.q{background:none;color:var(--ink);border:2px solid var(--ink)}button:disabled{opacity:.5}
+:focus-visible,input:focus-visible+label{outline:3px solid var(--ink);outline-offset:3px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.time{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:15px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+.s{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding-top:12px}.s input{grid-column:1/-1}.s output{font-weight:600;font-variant-numeric:tabular-nums}
+#msg{text-align:center;min-height:1.5em}.fine{font-size:15px;text-align:center}[hidden]{display:none!important}
+@media(min-width:820px){main{grid-template-columns:1fr 1fr;align-items:center;column-gap:50px}h1,.disc{grid-column:1}.disc{grid-row:2/4}canvas{width:420px}h1{grid-column:1/-1}}
+</style></head><body><main>
+<h1 id="name">Add your song</h1>
+<div class="disc"><canvas id="disc" role="img" aria-label="Record. Tap to play or pause."></canvas></div>
+<section>
+<p id="msg" role="status">Choose the recording from your phone or computer.</p>
+<div id="player" hidden><section>
+<div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="time"><span id="now">0:00</span><span id="len">0:00</span></div></div>
+<button id="play">Play</button>
+<div class="two" role="group" aria-label="Version"><button id="v0" aria-pressed="false">Original</button><button id="v1" aria-pressed="true">New mix</button></div>
+</section></div>
+<div><input type="file" id="file" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.aac,.caf"><label class="b" for="file" id="pick">Choose song</label></div>
+</section>
+<section id="desk" hidden><div id="knobs"></div><button id="save" class="q" hidden>Save new mix</button><button id="reset" class="q">Reset sound</button></section>
+<p class="fine">Your song stays on this device. Nothing is uploaded.</p>
+</main>
+<audio id="a" playsinline></audio>
+<script src="lame.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),A=$('a'),K=[['bass','Bass',0,12,6,v=>v?`+${v} dB${v==6?', double':''}`:'As recorded'],['voice','Voice clarity',0,6,2.5,v=>v?`+${v} dB`:'As recorded'],['even','Evenness',0,10,5,v=>v<1?'Off':v<4?'Light':v<7?'Balanced':'Strong'],['air','Sparkle',0,6,2,v=>v?`+${v} dB`:'As recorded']];
+const val=Object.fromEntries(K.map(k=>[k[0],k[4]]));let src=null,urls=['',''],mix=null,on=1,peaks=[],title='',job=0,wait=0,dl=null,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),say=t=>$('msg').textContent=t;
+$('knobs').innerHTML=K.map(([i,n,a,b])=>`<div class="s"><label for="${i}">${n}</label><output id="o${i}"></output><input type="range" id="${i}" min="${a}" max="${b}" step=".5"></div>`).join('');
+const show=()=>K.forEach(k=>{$(k[0]).value=val[k[0]];$('o'+k[0]).textContent=k[5](val[k[0]])});show();
+
+// Master the whole song: clean the lows, add bass, clear the mud, lift voices, compress gently, then set level under a safe peak.
+async function master(buf){
+  const C=new OfflineAudioContext(2,buf.length,buf.sampleRate),f=(type,freq,gain,q)=>{const n=C.createBiquadFilter();n.type=type;n.frequency.value=freq;if(gain!=null)n.gain.value=gain;if(q)n.Q.value=q;return n},c=C.createDynamicsCompressor(),e=val.even;
+  // The threshold follows how loud this song already is, so quiet recordings are treated like loud ones.
+  const lv=20*Math.log10(rms(buf)||1e-4);c.threshold.value=Math.max(-60,Math.min(0,lv+4-e*.6));c.ratio.value=1+e*.35;c.attack.value=.025;c.release.value=.22;c.knee.value=14;
+  const s=C.createBufferSource();s.buffer=buf;const chain=[s,f('highpass',28,null,.7),f('lowshelf',120,val.bass),f('peaking',320,-Math.min(3,val.bass*.35),1),f('peaking',3000,val.voice,.9),f('highshelf',9500,val.air),...(e>=1?[c]:[]),C.destination];
+  chain.reduce((a,b)=>(a.connect(b),b));s.start();return level(await C.startRendering());
+}
+function rms(b){let t=0,n=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=7){if(Math.abs(d[i])>.0005){t+=d[i]*d[i];n++}}}return n?Math.sqrt(t/n):0}
+// Lift to about -14 dB, holding peaks under -1 dB with a short look-ahead limiter shared by both sides, so the image stays put.
+function level(b){
+  const g0=Math.min(16,.2/(rms(b)||1)),L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):L,n=L.length,top=.89,w=Math.round(b.sampleRate*.005),rel=1-Math.exp(-1/(b.sampleRate*.12)),need=new Float32Array(Math.ceil(n/w)+2).fill(1);
+  for(let i=0;i<n;i++){const p=Math.max(Math.abs(L[i]),Math.abs(R[i]))*g0;if(p>top){const k=(i/w)|0;if(top/p<need[k])need[k]=top/p}}
+  let g=1;for(let i=0;i<n;i++){const k=(i/w)|0,cur=Math.min(k?need[k-1]:1,need[k],need[k+1]);if(cur<g)g+=(cur-g)*Math.min(1,8/w);else g+=(cur-g)*rel;const m=g0*g;L[i]=Math.max(-top,Math.min(top,L[i]*m));if(R!==L)R[i]=Math.max(-top,Math.min(top,R[i]*m))}
+  return b;
+}
+function wav(b){const n=b.length,o=new DataView(new ArrayBuffer(44+n*4)),t=(p,s)=>[...s].forEach((c,i)=>o.setUint8(p+i,c.charCodeAt(0)));t(0,'RIFF');o.setUint32(4,36+n*4,true);t(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,2,true);o.setUint32(24,b.sampleRate,true);o.setUint32(28,b.sampleRate*4,true);o.setUint16(32,4,true);o.setUint16(34,16,true);t(36,'data');o.setUint32(40,n*4,true);
+  const L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):L,x=new Int16Array(o.buffer,44);for(let i=0;i<n;i++){x[i*2]=L[i]*32767;x[i*2+1]=R[i]*32767}return new Blob([o.buffer],{type:'audio/wav'})}
+async function mp3(b){const n=b.length,E=new lamejs.Mp3Encoder(2,b.sampleRate,192),L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):L,out=[],S=1152,i16=(x,i)=>{const o=new Int16Array(Math.min(S,n-i));for(let q=0;q<o.length;q++)o[q]=x[i+q]*32767;return o};let t=performance.now();
+  for(let i=0;i<n;i+=S){const c=E.encodeBuffer(i16(L,i),i16(R,i));if(c.length)out.push(c);if(performance.now()-t>60){say(`Preparing your file, ${Math.round(100*i/n)}%`);await new Promise(r=>setTimeout(r));t=performance.now()}}const z=E.flush();if(z.length)out.push(z);return new Blob(out,{type:'audio/mpeg'})}
+function use(k){const t=A.currentTime||0,p=!A.paused;on=k;$('v0').setAttribute('aria-pressed',!k);$('v1').setAttribute('aria-pressed',!!k);A.src=urls[k];A.onloadedmetadata=()=>{A.currentTime=Math.min(t,A.duration||t);A.onloadedmetadata=null};if(p)A.play().catch(()=>{})}
+async function remix(){if(!src)return;const j=++job;say('Mixing…');$('save').disabled=true;await new Promise(r=>setTimeout(r,30));try{const b=await master(src);if(j!==job)return;const m=wav(b);const old=urls[1];mix=b;urls[1]=URL.createObjectURL(m);if(on)use(1);if(old)setTimeout(()=>URL.revokeObjectURL(old),2000);say('Your new mix is ready.');$('save').disabled=false}catch(e){if(j===job){say('This song could not be mixed here. The original still plays.');use(0)}}}
+async function open(f){
+  A.pause();src=null;++job;say('Opening your song…');try{const X=new(window.AudioContext||webkitAudioContext)();try{src=await X.decodeAudioData(await f.arrayBuffer())}finally{X.close?.()}}catch{say('That file could not be opened. Try an MP3, M4A or WAV.');return}
+  title=(f.name||'Song').replace(/\.[^.]+$/,'');$('name').textContent=title;URL.revokeObjectURL(urls[0]);urls[0]=URL.createObjectURL(f);const d=src.getChannelData(0),n=240,z=Math.floor(d.length/n);peaks=Array.from({length:n},(_,i)=>{let m=0;for(let q=i*z;q<(i+1)*z;q+=5)m=Math.max(m,Math.abs(d[q]));return m});const top=Math.max(...peaks)||1;peaks=peaks.map(x=>x/top);
+  $('len').textContent=mm(src.duration);$('player').hidden=$('desk').hidden=false;$('pick').textContent='Choose another song';$('pick').className='b q';on=0;A.src=urls[0];A.currentTime=0;on=1;await remix();draw()
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)open(f);e.target.value=''};
+const toggle=()=>{if(!src)return $('file').click();if(A.paused)A.play().catch(()=>say('Tap Play once more.'));else A.pause()};
+$('play').onclick=toggle;$('disc').onclick=toggle;$('v0').onclick=()=>use(0);$('v1').onclick=()=>use(1);$('seek').oninput=e=>{if(src)A.currentTime=e.target.value/1000*src.duration};
+A.onplay=A.onpause=A.onended=()=>{$('play').textContent=A.paused?'Play':'Pause';if(!A.paused)spin()};A.ontimeupdate=()=>{if(!src)return;$('now').textContent=mm(A.currentTime);if(document.activeElement!==$('seek')||!A.paused)$('seek').value=A.currentTime/src.duration*1000;if(A.paused||calm)draw()};
+K.forEach(k=>$(k[0]).oninput=e=>{val[k[0]]=+e.target.value;show();clearTimeout(wait);wait=setTimeout(remix,500)});$('reset').onclick=()=>{K.forEach(k=>val[k[0]]=k[4]);show();remix()};
+$('save').onclick=async()=>{const j=job;$('save').disabled=true;try{const data=await mp3(mix);if(j!==job)return;await dl.save({filename:(title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60)||'Song')+' new mix.mp3',data});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':'It could not be saved here. Try from a computer.')}finally{if(j===job)$('save').disabled=false}};
+window.claude?.use?.('downloads').then(d=>{dl=d;$('save').hidden=!d}).catch(()=>{});
+
+// The record: its rim is the song itself, filling with colour as it plays.
+const cv=$('disc'),g=cv.getContext('2d');let ang=0,lastT=0;
+function draw(){const W=cv.clientWidth,D=devicePixelRatio||1;if(cv.width!==Math.round(W*D)){cv.width=cv.height=Math.round(W*D)}g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,W);const r=W/2,at=src?A.currentTime/src.duration:0;g.translate(r,r);
+  g.fillStyle='#17100e';g.beginPath();g.arc(0,0,r-1,0,7);g.fill();g.lineWidth=1;for(let i=.42;i<.68;i+=.022){g.strokeStyle='#3a2a25';g.beginPath();g.arc(0,0,r*i,0,7);g.stroke()}
+  const s=g.createConicGradient?.(ang*.0+.6,0,0);if(s){[[0,0],[.08,.16],[.16,0],[.5,0],[.58,.16],[.66,0],[1,0]].forEach(([p,o])=>s.addColorStop(p,`rgba(255,240,214,${o})`));g.fillStyle=s;g.beginPath();g.arc(0,0,r-1,0,7);g.fill()}
+  const P=peaks.length?peaks:Array.from({length:240},()=>.12);g.lineWidth=Math.max(1.5,r*.012);g.lineCap='round';P.forEach((p,i)=>{const a=i/P.length*2*Math.PI-Math.PI/2,m=r*.82,h=r*.012+p*r*.12;g.strokeStyle=src&&i/P.length<at?'#f2ad2e':'#8d6f62';g.beginPath();g.moveTo(Math.cos(a)*(m-h),Math.sin(a)*(m-h));g.lineTo(Math.cos(a)*(m+h),Math.sin(a)*(m+h));g.stroke()});
+  g.rotate(ang);g.fillStyle='#c8321f';g.beginPath();g.arc(0,0,r*.36,0,7);g.fill();g.fillStyle='#f2ad2e';g.beginPath();g.arc(0,0,r*.36,-.5,.5);g.arc(0,0,r*.24,.5,-.5,true);g.fill();g.rotate(-ang);g.fillStyle='#fff3dc';g.beginPath();g.arc(0,0,r*.15,0,7);g.fill();g.fillStyle='#17100e';
+  if(A.paused){g.beginPath();g.moveTo(-r*.04,-r*.07);g.lineTo(r*.075,0);g.lineTo(-r*.04,r*.07);g.fill()}else{g.fillRect(-r*.055,-r*.06,r*.035,r*.12);g.fillRect(r*.02,-r*.06,r*.035,r*.12)}}
+function spin(){if(calm)return draw();const f=t=>{if(lastT)ang+=Math.min(60,t-lastT)*.0018;lastT=t;draw();if(!A.paused)requestAnimationFrame(f);else lastT=0};requestAnimationFrame(f)}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+}
+</script></body></html>
